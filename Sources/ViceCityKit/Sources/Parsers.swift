@@ -123,7 +123,7 @@ public enum GTA6HelpParser {
         let places = file.items.items.map { r in
             MapPlace(
                 id: "gta6help:" + r.key, name: r.name.trimmingCharacters(in: CharacterSet(charactersIn: "\" ")),
-                categorySlug: r.category, categoryName: r.categoryName, group: r.group,
+                categorySlug: r.category, categoryName: IT.category(slug: r.category, fallback: r.categoryName), group: r.group,
                 coordinate: GameCoordinate(x: r.x, y: r.y),
                 area: r.area ?? r.near, note: r.note,
                 // Le posizioni inserite a mano da GTA6Help (negozi, car meet) sono approssimate.
@@ -139,7 +139,7 @@ public enum GTA6HelpParser {
         guard !data.isEmpty else { throw ParseError.emptyPayload }
         let file = try JSONDecoder().decode(HelpCategoriesFile.self, from: data)
         let cats = file.items.items.map {
-            MapCategory(slug: $0.slug, name: $0.name, group: $0.group, count: $0.count, sourceID: $0.source)
+            MapCategory(slug: $0.slug, name: IT.category(slug: $0.slug, fallback: $0.name), group: $0.group, count: $0.count, sourceID: $0.source)
         }
         return ParseResult(items: cats, skipped: file.items.skipped, upstreamUpdated: file.updated)
     }

@@ -64,3 +64,20 @@ private func file(_ name: String, _ ext: String) throws -> Data {
         #expect(GTATownStory.locationDataset(slug: "a b")?.url.absoluteString.hasSuffix("a%20b") == true)
     }
 }
+
+@Suite("Italiano e foto") struct ItalianTests {
+    @Test func labels() {
+        #expect(IT.vehicleClass("Standout: Retro") == "Speciali: Retrò")
+        #expect(IT.vehicleClass("Sedans") == "Berline")
+        #expect(IT.chapter("Side: Chapter 3: X - Andy") == "Secondaria: Capitolo 3: X - Andy")
+        #expect(IT.pay("$8.6k to $11.3k") == "da $8,6k a $11,3k")
+        #expect(IT.category(slug: "banks", fallback: "Banks") == "Banche")
+        #expect(IT.zone("right-arm") == "Braccio destro")
+    }
+    @Test func clothingPhoto() throws {
+        let html = try Data(contentsOf: Bundle.module.url(forResource: "clothing-page", withExtension: "html", subdirectory: "Fixtures")!)
+        let r = try GTA6HelpClothing.parse(html: html)
+        let b = try #require(r.items.first { $0.id == "body-armor" })
+        #expect(b.photoURL?.absoluteString == "https://gta6help.com/images/clothing/body-armor-black.webp")
+    }
+}

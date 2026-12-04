@@ -39,7 +39,7 @@ struct InfoDetailView: View {
                         ForEach(rows.filter { $0.1 != nil }, id: \.0) { label, value in
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(label.uppercased()).font(.caption2.weight(.bold)).foregroundStyle(.secondary)
-                                Text(value ?? "").font(.body)
+                                if (value ?? "").count > 60 { TranslatableText(text: value ?? "", font: .body) } else { Text(value ?? "").font(.body) }
                             }
                         }
                     }
@@ -69,11 +69,11 @@ struct WeaponDetailView: View {
                     VStack(alignment: .leading, spacing: 10) {
                         CachedImage(urls: GTATownDetails.weaponImageCandidates(slug: weapon.slug, shareCard: detail?.shareCard))
                             .clipShape(RoundedRectangle(cornerRadius: 12))
-                        if let s = weapon.summary { Text(s).font(.subheadline) }
+                        if let s = weapon.summary { TranslatableText(text: s, font: .subheadline) }
                         StatBar(label: "Danno", value: weapon.damage)
                         StatBar(label: "Precisione", value: weapon.accuracy)
                         StatBar(label: "Gittata", value: weapon.range)
-                        row("Classe", weapon.class); row("Produttore", weapon.manufacturer)
+                        row("Classe", weapon.class.map(IT.weaponClass)); row("Produttore", weapon.manufacturer)
                         row("Ispirata a", weapon.realLife)
                         row("Caricatore", weapon.clipSize.map(String.init))
                         row("Cadenza", weapon.fireRate.map { String(format: "%g", $0) })
@@ -123,21 +123,21 @@ struct VehicleDetailView: View {
             VStack(alignment: .leading, spacing: 14) {
                 SpoilerGate(isSpoiler: vehicle.spoiler) {
                     VStack(alignment: .leading, spacing: 10) {
-                        CachedImage(urls: GTATownDetails.vehicleImageCandidates(slug: vehicle.slug, shareCard: detail?.shareCard))
+                        VehicleThumb(vehicle: vehicle, aspect: 1.6, large: true)
                             .clipShape(RoundedRectangle(cornerRadius: 12))
-                        Text("Immagine: gtatown.com · © Rockstar Games").font(.caption2).foregroundStyle(.secondary)
-                        if let s = vehicle.summary { Text(s).font(.subheadline) }
+                        Text("Foto: gtatown.com · © Rockstar Games (non esiste per tutti i veicoli)").font(.caption2).foregroundStyle(.secondary)
+                        if let s = vehicle.summary { TranslatableText(text: s, font: .subheadline) }
                         StatBar(label: "Velocità", value: vehicle.speed)
                         StatBar(label: "Accelerazione", value: vehicle.acceleration)
                         StatBar(label: "Tenuta", value: vehicle.handling)
                         StatBar(label: "Fuoristrada", value: vehicle.offroad)
                         StatBar(label: "Robustezza", value: vehicle.strength)
                         Divider()
-                        row("Marca", vehicle.manufacturer); row("Classe", vehicle.class); row("Tipo", vehicle.type)
-                        row("Trazione", vehicle.drivetrain); row("Posti", vehicle.seats.map(String.init))
+                        row("Marca", vehicle.manufacturer); row("Classe", vehicle.class.map(IT.vehicleClass)); row("Tipo", IT.vehicleType(vehicle.type))
+                        row("Trazione", vehicle.drivetrain.map(IT.drivetrain)); row("Posti", vehicle.seats.map(String.init))
                         row("Vel. max", vehicle.topSpeedMph.map { "\($0) mph" })
                         row("Ispirata a", (detail?.basedOn?.joined(separator: ", ")) ?? vehicle.realLife)
-                        row("Edizione", vehicle.edition); row("Modalità", vehicle.mode)
+                        row("Edizione", vehicle.edition.map(IT.edition)); row("Modalità", vehicle.mode.map(IT.mode))
                         row("Prezzo", vehicle.price.map { "$\($0.formatted())" } ?? "N/D (non indicato dalla fonte)")
                     }
                     .panel()
@@ -246,12 +246,12 @@ struct PlaceDetailView: View {
                 }
 
                 VStack(alignment: .leading, spacing: 8) {
-                    Text(place.categoryName).font(.caption.weight(.bold)).foregroundStyle(VC.color(forGroup: place.group))
+                    HStack(spacing: 6) { Image(systemName: MapGlyph.symbol(slug: place.categorySlug, group: place.group)); Text(place.categoryName) }.font(.caption.weight(.bold)).foregroundStyle(VC.color(forGroup: place.group))
                     if let a = place.area { Label(a, systemImage: "mappin") .font(.subheadline) }
                     Text("Coordinate di gioco: x \(Int(place.coordinate.x)) m, y \(Int(place.coordinate.y)) m")
                         .font(.footnote.monospacedDigit()).foregroundStyle(.secondary)
                     if let note = place.note {
-                        SpoilerGate(isSpoiler: noteIsSpoiler) { Text(note).font(.footnote) }
+                        SpoilerGate(isSpoiler: noteIsSpoiler) { TranslatableText(text: note, font: .footnote) }
                     }
                     switch place.trust {
                     case .unverified: Label("Posizione approssimativa", systemImage: "exclamationmark.triangle").font(.caption).foregroundStyle(VC.orange)
@@ -298,10 +298,14 @@ struct PlaceListView: View {
         List {
             ForEach(items) { p in
                 NavigationLink(value: Route.place(p.id)) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(p.name)
-                        Text([p.categoryName, p.area].compactMap { $0 }.joined(separator: " · "))
-                            .font(.caption).foregroundStyle(.secondary)
+                    HStack(spacing: 10) {
+                        Image(systemName: MapGlyph.symbol(slug: p.categorySlug, group: p.group)).font(.footnote).foregroundStyle(.white)
+                            .frame(width: 28, height: 28).background(VC.color(forGroup: p.group), in: Circle())
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(p.name)
+                            Text([p.categoryName, p.area].compactMap { $0 }.joined(separator: " · "))
+                                .font(.caption).foregroundStyle(.secondary)
+                        }
                     }
                 }
             }

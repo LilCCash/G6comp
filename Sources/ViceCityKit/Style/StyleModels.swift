@@ -19,6 +19,12 @@ public struct ClothingItem: Identifiable, Hashable, Codable, Sendable {
     public var prices: [Int]
     public var minPrice: Int?
     public var maxPrice: Int?
+    /// Foto di un giocatore (GTA6Help): colore fotografato e autore.
+    public var photoSlug: String? = nil
+    public var photoColor: String? = nil
+    public var photoBy: String? = nil
+
+    public var photoURL: URL? { photoSlug.flatMap { URL(string: "https://gta6help.com/images/clothing/\(id)-\($0).webp") } }
 
     public var url: URL? { URL(string: "https://gta6help.com/clothing/\(id)/") }
     public func fits(_ p: Protagonist) -> Bool { who.contains(p.rawValue) }
@@ -29,6 +35,7 @@ public struct ClothingItem: Identifiable, Hashable, Codable, Sendable {
         "jewelry": "Gioielli", "watches": "Orologi", "accessories": "Accessori", "other": "Altro"
     ]
     public var typeTitle: String { Self.typeTitles[type] ?? type.capitalized }
+    public var howTitle: String { IT.howObtained(how) }
 }
 
 public enum BeautyKind: String, Codable, CaseIterable, Sendable {
@@ -59,7 +66,7 @@ public struct BeautyItem: Identifiable, Hashable, Codable, Sendable {
     public var hexes: [String]
 
     public func fits(_ p: Protagonist) -> Bool { who.contains(p.rawValue) }
-    public var zoneTitle: String? { zone.map { $0.replacingOccurrences(of: "-", with: " ").capitalized } }
+    public var zoneTitle: String? { zone.map(IT.zone) }
 }
 
 public enum StyleCredits {

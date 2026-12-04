@@ -87,7 +87,7 @@ struct ChallengesList: View {
             NavigationLink(value: Route.challenge(c.id)) {
                 VStack(alignment: .leading) {
                     Text(c.spoiler && !store.showSpoilers ? "Sfida nascosta (spoiler)" : c.name)
-                    if let cat = c.category { Text(cat).font(.caption).foregroundStyle(.secondary) }
+                    if let cat = c.category { Text(IT.challengeCategory(cat)).font(.caption).foregroundStyle(.secondary) }
                 }
             }
         }

@@ -33,15 +33,16 @@ struct ClothingListView: View {
                     Text("Tutti").tag(String?.none)
                     ForEach(ClothingItem.typeTitles.sorted { $0.value < $1.value }, id: \.key) { Text($0.value).tag(String?.some($0.key)) }
                 }
-            } footer: { Text("\(list.count) capi · \(StyleCredits.clothing)") }
+            } footer: { Text("\(list.count) capi · foto dei giocatori dove disponibili (circa un capo su quattro), altrimenti anteprima con i colori · \(StyleCredits.clothing)") }
             ForEach(list) { c in
                 NavigationLink(value: Route.clothing(c.id)) {
-                    VStack(alignment: .leading, spacing: 3) {
-                        Text(c.name)
-                        HStack {
+                    HStack(spacing: 12) {
+                        Thumb(urls: c.photoURL.map { [$0] } ?? [], symbol: ClothingGlyph.symbol(c.type), tint: Color.firstHex(c.hexes), size: 60)
+                        VStack(alignment: .leading, spacing: 3) {
+                            Text(c.name)
                             Text([c.typeTitle, c.brand, moneyRange(c.minPrice, c.maxPrice)].compactMap { $0 }.joined(separator: " · "))
-                                .font(.caption).foregroundStyle(.secondary)
-                            Spacer(); Swatches(hexes: c.hexes, limit: 6)
+                                .font(.caption).foregroundStyle(.secondary).lineLimit(2)
+                            Swatches(hexes: c.hexes, limit: 6)
                         }
                     }
                 }
@@ -64,12 +65,21 @@ struct ClothingDetailView: View {
         if let c = store.clothing.first(where: { $0.id == slug }) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
+                    if let u = c.photoURL {
+                        VStack(alignment: .leading, spacing: 4) {
+                            CachedImage(urls: [u]).frame(maxHeight: 320).clipShape(RoundedRectangle(cornerRadius: 12))
+                            Text("Foto\(c.photoColor.map { " (\($0))" } ?? "")\(c.photoBy.map { " di \($0)" } ?? "") · gta6help.com · © Rockstar Games").font(.caption2).foregroundStyle(.secondary)
+                        }
+                    } else {
+                        Thumb(urls: [], symbol: ClothingGlyph.symbol(c.type), tint: Color.firstHex(c.hexes), size: 120).frame(maxWidth: .infinity)
+                        Text("Nessuna foto disponibile per questo capo nelle fonti pubbliche.").font(.caption2).foregroundStyle(.secondary)
+                    }
                     VStack(alignment: .leading, spacing: 8) {
                         Text(c.typeTitle).font(.caption).foregroundStyle(.secondary)
                         if let b = c.brand { row("Marca", b) }
                         row("Per", c.who.map { $0.capitalized }.joined(separator: " e "))
                         row("Prezzo", moneyRange(c.minPrice, c.maxPrice) ?? "Non in vendita")
-                        row("Come si ottiene", Self.howTitles[c.how] ?? c.how)
+                        row("Come si ottiene", Self.howTitles[c.how] ?? c.howTitle)
                         if !c.hexes.isEmpty { HStack { Text("Colori").font(.caption).foregroundStyle(.secondary).frame(width: 96, alignment: .leading); Swatches(hexes: c.hexes, limit: 14) } }
                         if c.prices.count > 1 { row("Colorazioni", "\(c.prices.count)") }
                     }
@@ -138,11 +148,11 @@ struct BeautyListView: View {
         let zones = Array(Set(list.compactMap(\.zone))).sorted()
         List {
             if zones.isEmpty {
-                Section { rows(list) } footer: { Text("\(list.count) voci · \(StyleCredits.beauty)") }
+                Section { rows(list) } footer: { Text("\(list.count) voci · le fonti pubbliche non hanno foto di acconciature e tatuaggi: anteprima con simbolo e colori · \(StyleCredits.beauty)") }
             } else {
                 ForEach(zones, id: \.self) { z in
                     let inZone = list.filter { $0.zone == z }
-                    Section(z.replacingOccurrences(of: "-", with: " ").capitalized + " (\(inZone.count))") { rows(inZone) }
+                    Section(IT.zone(z) + " (\(inZone.count))") { rows(inZone) }
                 }
                 Section { EmptyView() } footer: { Text(StyleCredits.beauty) }
             }
@@ -156,7 +166,8 @@ struct BeautyListView: View {
     @ViewBuilder private func rows(_ items: [BeautyItem]) -> some View {
         ForEach(items) { b in
             NavigationLink(value: Route.beauty(b.id)) {
-                HStack {
+                HStack(spacing: 12) {
+                    Thumb(urls: [], symbol: BeautyGlyph.symbol(b.kind), tint: Color.firstHex(b.hexes, fallback: VC.pink), size: 48)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(b.name)
                         Text(b.places.prefix(2).joined(separator: ", ") + (b.places.count > 2 ? " +\(b.places.count - 2)" : ""))
@@ -313,5 +324,15 @@ struct MissingData: View {
     init(_ text: String) { self.text = text }
     var body: some View {
         Text(text).font(.footnote).foregroundStyle(.secondary).multilineTextAlignment(.center).padding()
+    }
+}
+
+
+enum BeautyGlyph {
+    static func symbol(_ k: BeautyKind) -> String {
+        switch k {
+        case .hairstyle: "scissors"; case .creative: "sparkles"; case .hairColour, .facialColour: "paintpalette.fill"
+        case .facialHair: "face.smiling"; case .tattoo: "pencil.tip"
+        }
     }
 }

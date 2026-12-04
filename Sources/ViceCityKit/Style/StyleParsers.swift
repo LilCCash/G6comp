@@ -9,6 +9,8 @@ public enum GTA6HelpClothing {
     private struct Card: Decodable {
         var slug: String, name: String, type: String
         var brand: Int?, who: [String]?, how: String?, stores: [Int]?, hexes: [String]?, prices: [Int]?, min: Int?, max: Int?
+        var photo: Photo?
+        struct Photo: Decodable { var slug: String?; var color: String?; var by: String? }
     }
     private struct Catalog: Decodable {
         var cards: LossyList<Card>
@@ -31,7 +33,8 @@ public enum GTA6HelpClothing {
                 brand: c.brand.flatMap { $0 >= 0 && $0 < cat.brands.count ? cat.brands[$0].name : nil },
                 who: c.who ?? [], how: c.how ?? "store",
                 stores: (c.stores ?? []).compactMap { $0 >= 0 && $0 < cat.stores.count ? cat.stores[$0].name : nil },
-                hexes: c.hexes ?? [], prices: c.prices ?? [], minPrice: c.min, maxPrice: c.max)
+                hexes: c.hexes ?? [], prices: c.prices ?? [], minPrice: c.min, maxPrice: c.max,
+                photoSlug: c.photo?.slug, photoColor: c.photo?.color, photoBy: c.photo?.by)
         }
         return ParseResult(items: items, skipped: cat.cards.skipped, upstreamUpdated: nil)
     }

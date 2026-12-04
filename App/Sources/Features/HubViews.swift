@@ -35,7 +35,7 @@ struct HubArticleView: View {
                     SpoilerGate(isSpoiler: a.section == "secrets") {
                         VStack(alignment: .leading, spacing: 10) {
                             Text(a.statusTitle).font(.footnote.weight(.bold)).foregroundStyle(a.status == "Confirmed" ? VC.turquoise : VC.orange)
-                            if let s = a.summary { Text(s).font(.body) }
+                            if let s = a.summary { TranslatableText(text: s, font: .body) }
                             if let d = a.date { Text("Pubblicato: \(d)").font(.caption).foregroundStyle(.secondary) }
                         }
                         .frame(maxWidth: .infinity, alignment: .leading).panel()

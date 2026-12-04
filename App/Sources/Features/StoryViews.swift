@@ -68,12 +68,30 @@ struct GuideBullets: View {
     }
 }
 
+/// Pulsante "Traduci" per un testo lungo (traduzione di sistema, iOS 17.4+).
+struct TranslateAllButton: View {
+    let text: String
+    @State private var show = false
+    var body: some View {
+        if #available(iOS 17.4, *) {
+            Button { show = true } label: { Image(systemName: "character.bubble") }
+                .accessibilityLabel("Traduci in italiano")
+                .translationPresentation(isPresented: $show, text: text)
+        }
+    }
+}
+
 struct GuideView: View {
     @Environment(AppStore.self) private var store
     let topic: String
     let title: String
     @State private var doc: GuideDoc?
     @State private var loaded = false
+
+    static func plain(_ d: GuideDoc) -> String {
+        ([d.answer].compactMap { $0 } + d.sections.flatMap { sec in [sec.title] + sec.bullets.map { [$0.lead, $0.text].compactMap { $0 }.joined(separator: ": ") } })
+            .joined(separator: "\n")
+    }
 
     var body: some View {
         ScrollView {
@@ -99,6 +117,7 @@ struct GuideView: View {
             .padding()
         }
         .navigationTitle(title).navigationBarTitleDisplayMode(.inline)
+        .toolbar { if let d = doc { ToolbarItem(placement: .topBarTrailing) { TranslateAllButton(text: Self.plain(d)) } } }
         .task { doc = await store.guide(topic: topic); loaded = true }
         .vcScreen()
     }
@@ -124,10 +143,10 @@ struct MoneyView: View {
                     VStack(alignment: .leading, spacing: 3) {
                         HStack(alignment: .firstTextBaseline) {
                             Text("\(m.rank). \(m.name)").font(.subheadline.weight(.semibold))
-                            Spacer(); Text(m.pay).font(.footnote.monospacedDigit()).foregroundStyle(VC.turquoise)
+                            Spacer(); Text(IT.pay(m.pay)).font(.footnote.monospacedDigit()).foregroundStyle(VC.turquoise)
                         }
-                        Text(m.detail).font(.caption).foregroundStyle(.secondary)
-                        Text(m.chapter).font(.caption2).foregroundStyle(VC.orange)
+                        TranslatableText(text: m.detail, font: .caption)
+                        Text(IT.chapter(m.chapter)).font(.caption2).foregroundStyle(VC.orange)
                     }
                 }
             } footer: { Text("Compensi riportati per ogni tentativo. Source: gtatown.com. Attenzione: la storia azzera i contanti a fine capitolo 1 (vedi Capitoli).") }
@@ -191,7 +210,7 @@ struct ChapterDetailView: View {
                             QuickTick(key: "missable:\(m.id)", label: "Preso")
                             VStack(alignment: .leading, spacing: 3) {
                                 Text(m.title).font(.subheadline.weight(.semibold))
-                                Text(m.detail).font(.footnote).foregroundStyle(.secondary)
+                                TranslatableText(text: m.detail)
                                 if let mission = m.mission { Label("Entro: \(mission)", systemImage: "exclamationmark.triangle").font(.caption).foregroundStyle(VC.coral) }
                             }
                         }
@@ -207,8 +226,8 @@ struct ChapterDetailView: View {
                 Section("Fare soldi in questo capitolo") {
                     ForEach(methods) { m in
                         VStack(alignment: .leading, spacing: 2) {
-                            HStack { Text(m.name).font(.subheadline.weight(.semibold)); Spacer(); Text(m.pay).font(.footnote).foregroundStyle(VC.turquoise) }
-                            Text(m.detail).font(.caption).foregroundStyle(.secondary)
+                            HStack { Text(m.name).font(.subheadline.weight(.semibold)); Spacer(); Text(IT.pay(m.pay)).font(.footnote).foregroundStyle(VC.turquoise) }
+                            TranslatableText(text: m.detail, font: .caption)
                         }
                     }
                 }
@@ -236,13 +255,13 @@ struct RobberiesView: View {
         List {
             if let idx = store.robberies {
                 ForEach(idx.groups) { g in
-                    Section(g.title) {
+                    Section(IT.phrase(g.title)) {
                         ForEach(g.rows) { r in
                             HStack(alignment: .top) {
                                 VStack(alignment: .leading, spacing: 3) {
                                     Text(r.name).font(.subheadline.weight(.semibold))
-                                    if !r.details.isEmpty { Text(r.details).font(.caption).foregroundStyle(.secondary) }
-                                    if !r.chips.isEmpty { Text(r.chips.joined(separator: " · ")).font(.caption2).foregroundStyle(VC.orange) }
+                                    if !r.details.isEmpty { Text(IT.phrase(r.details)).font(.caption).foregroundStyle(.secondary) }
+                                    if !r.chips.isEmpty { Text(IT.phrase(r.chips.joined(separator: " · "))).font(.caption2).foregroundStyle(VC.orange) }
                                 }
                                 Spacer()
                                 VStack(alignment: .trailing, spacing: 4) {
@@ -254,10 +273,10 @@ struct RobberiesView: View {
                     }
                 }
                 Section {
-                    Picker("Contea", selection: $county) { ForEach(counties, id: \.self) { Text($0).tag($0) } }
+                    Picker("Contea", selection: $county) { ForEach(counties, id: \.self) { Text(IT.phrase($0)).tag($0) } }
                     ForEach(idx.spots.filter { county == "Tutte" || $0.county == county }) { s in
                         HStack {
-                            VStack(alignment: .leading) { Text(s.name).font(.subheadline); Text(s.county).font(.caption2).foregroundStyle(.secondary) }
+                            VStack(alignment: .leading) { Text(s.name).font(.subheadline); Text(IT.phrase(s.county)).font(.caption2).foregroundStyle(.secondary) }
                             Spacer(); TownMapButton(slug: s.slug, name: s.name, category: .robberies)
                         }
                     }
@@ -303,7 +322,7 @@ struct SafesView: View {
                 Text("Codici e indizi sono coperti: toccali per mostrarli (o attiva Mostra spoiler in Database).").font(.footnote).foregroundStyle(.secondary)
             }
             ForEach(counties, id: \.self) { c in
-                Section(c) {
+                Section(IT.phrase(c)) {
                     ForEach(store.safeCodes.filter { $0.county == c }) { s in safeRow(s) }
                 }
             }

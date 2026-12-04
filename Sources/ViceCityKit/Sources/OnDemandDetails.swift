@@ -56,6 +56,12 @@ public enum GTATownDetails {
 
     /// Immagini del veicolo in ordine di preferenza: foto dedicata (non per tutti), poi scheda statistiche.
     /// Gli URL sono quelli serviti pubblicamente dal sito; vengono scaricati su richiesta e messi in cache.
+    /// Solo foto dedicate: la scheda condivisa (og) per i veicoli senza foto è un'immagine generica di un altro mezzo, quindi non si usa.
+    public static func vehiclePhotoCandidates(slug: String, large: Bool = false) -> [URL] {
+        let sizes = large ? ["588", "294"] : ["294", "588"]
+        return sizes.compactMap { URL(string: "https://gtatown.com/img/pc/vehicles/\(slug)-\($0).webp") }
+    }
+
     public static func vehicleImageCandidates(slug: String, shareCard: String?) -> [URL] {
         var urls = ["https://gtatown.com/img/pc/vehicles/\(slug)-588.webp", "https://gtatown.com/img/pc/vehicles/\(slug)-294.webp"]
         urls.append(shareCard ?? "https://gtatown.com/og/vehicle/\(slug).jpg")

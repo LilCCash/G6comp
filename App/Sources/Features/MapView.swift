@@ -17,8 +17,10 @@ struct MapView: View {
     @State private var showLayers = false
     @State private var showSearch = false
     @State private var path: [Route] = []
+    @State private var query = ""
+    @FocusState private var searchFocused: Bool
 
-    private struct Cluster { var point: CGPoint; var game: GameCoordinate; var count: Int; var place: MapPlace?; var color: Color }
+    private struct Cluster { var point: CGPoint; var game: GameCoordinate; var count: Int; var place: MapPlace?; var color: Color; var symbol: String }
 
     // Tile della mappa base (api.gtadb.org/staticmap), scaricati e messi in cache solo per l'area visibile.
     private var tileZoom: Int { MapTiles.zoom(forPixelsPerMetre: scale * displayScale * 0.75) }
@@ -118,7 +120,7 @@ struct MapView: View {
 
     private func clusters(_ sz: CGSize) -> [Cluster] {
         guard sz.width > 0 else { return [] }
-        let cell = 44.0
+        let cell = scale < 0.12 ? 64.0 : 48.0
         var bins: [Int64: (sx: Double, sy: Double, gx: Double, gy: Double, n: Int, first: MapPlace)] = [:]
         let margin = 40.0
         for p in layerPlaces {
@@ -135,7 +137,8 @@ struct MapView: View {
         return bins.values.map { b in
             let n = Double(b.n)
             return Cluster(point: CGPoint(x: b.sx / n, y: b.sy / n), game: GameCoordinate(x: b.gx / n, y: b.gy / n), count: b.n,
-                           place: b.n == 1 ? b.first : nil, color: VC.color(forGroup: b.first.group))
+                           place: b.n == 1 ? b.first : nil, color: VC.color(forGroup: b.first.group),
+                           symbol: MapGlyph.symbol(slug: b.first.categorySlug, group: b.first.group))
         }
     }
 
@@ -159,7 +162,7 @@ struct MapView: View {
         while gx <= bottomRight.x { let x = toScreen(GameCoordinate(x: gx, y: 0), sz).x; grid.move(to: CGPoint(x: x, y: 0)); grid.addLine(to: CGPoint(x: x, y: sz.height)); gx += 1000 }
         var gy = (bottomRight.y / 1000).rounded(.up) * 1000
         while gy <= topLeft.y { let y = toScreen(GameCoordinate(x: 0, y: gy), sz).y; grid.move(to: CGPoint(x: 0, y: y)); grid.addLine(to: CGPoint(x: sz.width, y: y)); gy += 1000 }
-        ctx.stroke(grid, with: .color(VC.anthracite.opacity(0.5)), lineWidth: 0.5)
+        if scale > 0.02 { ctx.stroke(grid, with: .color(VC.anthracite.opacity(0.35)), lineWidth: 0.5) }
 
         let r = GameRect.leonida
         let a = toScreen(GameCoordinate(x: r.minX, y: r.maxY), sz), b = toScreen(GameCoordinate(x: r.maxX, y: r.minY), sz)
@@ -167,52 +170,151 @@ struct MapView: View {
         if store.tiles.images.isEmpty {   // senza tile (offline, mai scaricati): sfondo neutro
             ctx.fill(bounds, with: .linearGradient(Gradient(colors: [VC.ocean.opacity(0.18), VC.purple.opacity(0.12)]), startPoint: a, endPoint: b))
         }
-        ctx.stroke(bounds, with: .color(VC.pink.opacity(0.5)), lineWidth: 1.2)
+        ctx.stroke(bounds, with: .color(VC.pink.opacity(0.4)), lineWidth: 1)
 
+        var labels = 0
         for c in clusters(sz) {
-            let radius: CGFloat = c.count == 1 ? 6 : min(12 + CGFloat(c.count).squareRoot() * 2, 26)
-            let rect = CGRect(x: c.point.x - radius, y: c.point.y - radius, width: radius * 2, height: radius * 2)
-            ctx.fill(Path(ellipseIn: rect.insetBy(dx: -3, dy: -3)), with: .color(c.color.opacity(0.25)))
-            ctx.fill(Path(ellipseIn: rect), with: .color(c.color))
-            ctx.stroke(Path(ellipseIn: rect), with: .color(.white.opacity(0.8)), lineWidth: 1)
-            if c.count > 1 {
-                ctx.draw(Text("\(c.count)").font(.system(size: 11, weight: .heavy)).foregroundStyle(.black), at: c.point)
+            if c.count == 1 {
+                let isSel = c.place?.id == selected?.id
+                let radius: CGFloat = isSel ? 15 : 12
+                let rect = CGRect(x: c.point.x - radius, y: c.point.y - radius, width: radius * 2, height: radius * 2)
+                ctx.fill(Path(ellipseIn: rect.insetBy(dx: -2, dy: -2)), with: .color(.black.opacity(0.35)))
+                ctx.fill(Path(ellipseIn: rect), with: .color(c.color))
+                ctx.stroke(Path(ellipseIn: rect), with: .color(.white.opacity(isSel ? 1 : 0.85)), lineWidth: isSel ? 2.5 : 1.2)
+                ctx.draw(Text(Image(systemName: c.symbol)).font(.system(size: isSel ? 15 : 12, weight: .bold)).foregroundStyle(.white), at: c.point)
+                if scale >= 0.3, labels < 70, let name = c.place?.name, !(c.place?.categorySlug.hasSuffix("safe-codes") ?? false) {
+                    labels += 1
+                    let t = ctx.resolve(Text(name).font(.system(size: 10, weight: .semibold)).foregroundStyle(.white))
+                    let m = t.measure(in: CGSize(width: 170, height: 30))
+                    let box = CGRect(x: c.point.x - m.width / 2 - 4, y: c.point.y + radius + 3, width: m.width + 8, height: m.height + 3)
+                    ctx.fill(Path(roundedRect: box, cornerRadius: 5), with: .color(.black.opacity(0.7)))
+                    ctx.draw(t, at: CGPoint(x: c.point.x, y: box.minY + 1.5), anchor: .top)
+                }
+            } else {
+                let radius = min(14 + CGFloat(c.count).squareRoot() * 1.6, 28)
+                let rect = CGRect(x: c.point.x - radius, y: c.point.y - radius, width: radius * 2, height: radius * 2)
+                ctx.fill(Path(ellipseIn: rect.insetBy(dx: -4, dy: -4)), with: .color(c.color.opacity(0.28)))
+                ctx.fill(Path(ellipseIn: rect), with: .color(c.color.opacity(0.95)))
+                ctx.stroke(Path(ellipseIn: rect), with: .color(.white.opacity(0.9)), lineWidth: 1.5)
+                ctx.draw(Text("\(c.count)").font(.system(size: 13, weight: .heavy, design: .rounded)).foregroundStyle(.white), at: c.point)
             }
         }
     }
 
     // MARK: Interfaccia flottante
 
+    private var matches: [MapPlace] {
+        let q = TextNormalizer.normalize(query)
+        guard q.count >= 2 else { return [] }
+        return Array(store.places.filter { TextNormalizer.normalize($0.name + " " + $0.categoryName).contains(q) }.prefix(8))
+    }
+
     private var overlay: some View {
-        VStack {
-            HStack {
-                Text("\(MapTiles.attribution) · \(layerPlaces.count) luoghi attivi")
-                    .font(.caption2).padding(.horizontal, 10).padding(.vertical, 5)
-                    .background(.ultraThinMaterial, in: Capsule())
-                Spacer()
+        VStack(spacing: 8) {
+            HStack(spacing: 8) {
+                Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
+                TextField("Cerca sulla mappa (es. banca, Lucia, cassaforte)", text: $query)
+                    .focused($searchFocused).textInputAutocapitalization(.never).autocorrectionDisabled().submitLabel(.search)
+                if !query.isEmpty { Button { query = ""; searchFocused = false } label: { Image(systemName: "xmark.circle.fill").foregroundStyle(.secondary) } }
             }
+            .padding(.horizontal, 12).padding(.vertical, 9)
+            .background(.ultraThinMaterial, in: Capsule())
+            .overlay(Capsule().strokeBorder(VC.pink.opacity(0.35), lineWidth: 1))
             .padding(.horizontal).padding(.top, 6)
+
+            if !matches.isEmpty {
+                VStack(spacing: 0) {
+                    ForEach(matches) { p in
+                        Button { jump(to: p) } label: {
+                            HStack(spacing: 10) {
+                                Image(systemName: MapGlyph.symbol(slug: p.categorySlug, group: p.group)).font(.footnote).foregroundStyle(.white)
+                                    .frame(width: 26, height: 26).background(VC.color(forGroup: p.group), in: Circle())
+                                VStack(alignment: .leading, spacing: 0) {
+                                    Text(p.name).font(.subheadline).lineLimit(1)
+                                    Text([p.categoryName, p.area].compactMap { $0 }.joined(separator: " · ")).font(.caption2).foregroundStyle(.secondary).lineLimit(1)
+                                }
+                                Spacer()
+                            }
+                            .padding(.horizontal, 12).padding(.vertical, 6)
+                        }
+                        .buttonStyle(.plain)
+                        Divider()
+                    }
+                }
+                .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 14))
+                .padding(.horizontal)
+            } else if !searchFocused {
+                filterChips
+            }
+
             Spacer()
-            HStack {
+            HStack(alignment: .bottom) {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("\(layerPlaces.count) luoghi attivi").font(.caption2.weight(.semibold))
+                    Text(MapTiles.attribution).font(.system(size: 9)).foregroundStyle(.secondary)
+                }
+                .padding(.horizontal, 10).padding(.vertical, 6).background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 10))
                 Spacer()
                 VStack(spacing: 10) {
-                    floating("square.3.layers.3d") { showLayers = true }
-                    floating("plus") { zoom(by: 1.6) }
-                    floating("minus") { zoom(by: 1 / 1.6) }
-                    floating("scope") { fitLeonida() }
+                    floating("square.3.layers.3d", label: "Livelli e filtri") { showLayers = true }
+                    floating("plus", label: "Ingrandisci") { zoom(by: 1.6) }
+                    floating("minus", label: "Riduci") { zoom(by: 1 / 1.6) }
+                    floating("scope", label: "Mostra tutta Leonida") { fitLeonida() }
                 }
             }
             .padding()
         }
     }
 
-    private func floating(_ symbol: String, action: @escaping () -> Void) -> some View {
+    /// Filtri rapidi: un gruppo alla volta (acceso se almeno una sua categoria è attiva).
+    private var filterChips: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 8) {
+                Button { store.enabledCategories = [] } label: { chip("xmark", "Nessuno", on: store.enabledCategories.isEmpty, color: .gray) }
+                ForEach(store.categoryGroups, id: \.group) { g in
+                    let slugs = Set(g.cats.map(\.slug))
+                    let on = !store.enabledCategories.isDisjoint(with: slugs)
+                    Button {
+                        if on { store.enabledCategories.subtract(slugs) } else { store.enabledCategories.formUnion(Self.defaultOn(g.cats)) }
+                    } label: { chip(MapGlyph.byGroup[g.group] ?? "mappin", IT.group(g.group), on: on, color: VC.color(forGroup: g.group)) }
+                }
+            }
+            .padding(.horizontal)
+        }
+    }
+
+    /// Accendendo un gruppo non si attivano le categorie enormi e poco utili (edifici senza nome, fermate…).
+    static func defaultOn(_ cats: [MapCategory]) -> [String] {
+        let noisy: Set<String> = ["landmark-unnamed", "landmark-named", "landmark-real", "bus-stops", "ev-chargers", "atms", "street-food", "meteorites", "scoop-containers"]
+        let picked = cats.filter { !noisy.contains($0.slug) }.map(\.slug)
+        return picked.isEmpty ? cats.map(\.slug) : picked
+    }
+
+    private func chip(_ symbol: String, _ title: String, on: Bool, color: Color) -> some View {
+        HStack(spacing: 5) {
+            Image(systemName: symbol).font(.caption.weight(.bold))
+            Text(title).font(.caption.weight(.semibold))
+        }
+        .padding(.horizontal, 11).padding(.vertical, 7)
+        .background(on ? AnyShapeStyle(color) : AnyShapeStyle(.ultraThinMaterial), in: Capsule())
+        .foregroundStyle(on ? .white : .primary)
+        .overlay(Capsule().strokeBorder(color.opacity(on ? 0 : 0.5), lineWidth: 1))
+    }
+
+    private func jump(to p: MapPlace) {
+        store.enabledCategories.insert(p.categorySlug)
+        query = ""; searchFocused = false
+        rebuildLayers()
+        center = p.coordinate; scale = 0.45; selected = p
+    }
+
+    private func floating(_ symbol: String, label: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Image(systemName: symbol).font(.headline).frame(width: 44, height: 44)
                 .background(.ultraThinMaterial, in: Circle())
                 .overlay(Circle().strokeBorder(VC.pink.opacity(0.4), lineWidth: 1))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.plain).accessibilityLabel(label)
     }
 
     // MARK: Livelli e richieste
@@ -242,42 +344,52 @@ struct MapView: View {
 struct LayersSheet: View {
     @Environment(AppStore.self) private var store
     @Environment(\.dismiss) private var dismiss
-
-    private var groups: [(String, [(slug: String, name: String, count: Int)])] {
-        var byGroup: [String: [(String, String, Int)]] = [:]
-        var known = Set<String>()
-        for c in store.categories { byGroup[c.group, default: []].append((c.slug, c.name, c.count)); known.insert(c.slug) }
-        // categorie importate da altre fonti (es. GTA Town) non presenti in categories.json
-        var extra: [String: (String, Int)] = [:]
-        for p in store.places where !known.contains(p.categorySlug) {
-            extra[p.categorySlug] = (p.categoryName, (extra[p.categorySlug]?.1 ?? 0) + 1)
-        }
-        for (slug, v) in extra { byGroup["GTA Town", default: []].append((slug, v.0, v.1)) }
-        return byGroup.keys.sorted().map { g in (g, byGroup[g]!.sorted { $0.1 < $1.1 }.map { (slug: $0.0, name: $0.1, count: $0.2) }) }
-    }
+    @State private var query = ""
 
     var body: some View {
+        let q = TextNormalizer.normalize(query)
         NavigationStack {
             List {
                 if store.places.isEmpty {
                     ContentUnavailableView("Nessun dato mappa", systemImage: "icloud.slash",
                                            description: Text("Connettiti per scaricare i luoghi: poi restano disponibili offline."))
                 }
-                ForEach(groups, id: \.0) { group, cats in
-                    Section(group) {
-                        ForEach(cats, id: \.slug) { c in
-                            Toggle(isOn: Binding(
-                                get: { store.enabledCategories.contains(c.slug) },
-                                set: { on in if on { store.enabledCategories.insert(c.slug) } else { store.enabledCategories.remove(c.slug) } }
-                            )) {
-                                HStack { Text(c.name); Spacer(); Text("\(c.count)").font(.caption).foregroundStyle(.secondary) }
+                Section {
+                    Button("Solo l'essenziale (casseforti, banche, officine, easter egg)") {
+                        store.enabledCategories = ["safes", "banks", "mod-shops", "easter-eggs", "garages", "barbers", "tattoos", "jewelry-stores"]
+                    }
+                    Button("Spegni tutto", role: .destructive) { store.enabledCategories = [] }
+                }
+                ForEach(store.categoryGroups, id: \.group) { g in
+                    let cats = g.cats.filter { q.isEmpty || TextNormalizer.normalize($0.name).contains(q) }
+                    if !cats.isEmpty {
+                        Section {
+                            ForEach(cats) { c in
+                                Toggle(isOn: Binding(
+                                    get: { store.enabledCategories.contains(c.slug) },
+                                    set: { on in if on { store.enabledCategories.insert(c.slug) } else { store.enabledCategories.remove(c.slug) } })) {
+                                    HStack(spacing: 10) {
+                                        Image(systemName: MapGlyph.symbol(slug: c.slug, group: g.group)).font(.footnote).foregroundStyle(.white)
+                                            .frame(width: 26, height: 26).background(VC.color(forGroup: g.group), in: Circle())
+                                        Text(c.name); Spacer(); Text("\(c.count)").font(.caption).foregroundStyle(.secondary)
+                                    }
+                                }
+                                .tint(VC.color(forGroup: g.group))
                             }
-                            .tint(VC.color(forGroup: group))
+                        } header: {
+                            HStack {
+                                Text(IT.group(g.group))
+                                Spacer()
+                                Button("Tutti") { store.enabledCategories.formUnion(MapView.defaultOn(g.cats)) }
+                                Button("Nessuno") { store.enabledCategories.subtract(g.cats.map(\.slug)) }
+                            }
+                            .font(.caption)
                         }
                     }
                 }
             }
-            .navigationTitle("Livelli")
+            .searchable(text: $query, prompt: "Cerca una categoria")
+            .navigationTitle("Livelli e filtri")
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Fine") { dismiss() } } }
             .vcScreen()
         }

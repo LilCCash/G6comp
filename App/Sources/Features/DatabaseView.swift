@@ -45,7 +45,7 @@ struct WeaponsList: View {
             NavigationLink(value: Route.weapon(w.id)) {
                 VStack(alignment: .leading) {
                     Text(w.spoiler && !store.showSpoilers ? "Arma nascosta (spoiler)" : w.name)
-                    Text([w.class, w.price.map { "$\($0.formatted())" }].compactMap { $0 }.joined(separator: " · "))
+                    Text([w.class.map(IT.weaponClass), w.price.map { "$\($0.formatted())" }].compactMap { $0 }.joined(separator: " · "))
                         .font(.caption).foregroundStyle(.secondary)
                 }
             }
@@ -61,7 +61,7 @@ struct MissionsList: View {
             NavigationLink(value: Route.mission(m.id)) {
                 VStack(alignment: .leading) {
                     Text(m.spoiler && !store.showSpoilers ? "Missione nascosta (spoiler)" : m.name)
-                    Text([m.order.map { "#\($0)" }, m.chapter].compactMap { $0 }.joined(separator: " · "))
+                    Text([m.order.map { "#\($0)" }, m.chapter.map(IT.chapter)].compactMap { $0 }.joined(separator: " · "))
                         .font(.caption).foregroundStyle(.secondary)
                 }
             }
@@ -75,7 +75,7 @@ struct CheatsList: View {
     var body: some View {
         List(store.cheats) { c in
             NavigationLink(value: Route.cheat(c.id)) {
-                VStack(alignment: .leading) { Text(c.name); if let cat = c.category { Text(cat).font(.caption).foregroundStyle(.secondary) } }
+                VStack(alignment: .leading) { Text(c.name); if let cat = c.category { Text(IT.cheatCategory(cat)).font(.caption).foregroundStyle(.secondary) } }
             }
         }
         .navigationTitle("Trucchi").vcScreen()
@@ -89,7 +89,7 @@ struct TrophiesList: View {
             NavigationLink(value: Route.trophy(t.id)) {
                 VStack(alignment: .leading) {
                     Text(t.hidden && !store.showSpoilers ? "Trofeo nascosto" : t.name)
-                    Text([t.grade, t.missable ? "mancabile" : nil].compactMap { $0 }.joined(separator: " · "))
+                    Text([t.grade.map(IT.trophyGrade), t.missable ? "mancabile" : nil].compactMap { $0 }.joined(separator: " · "))
                         .font(.caption).foregroundStyle(.secondary)
                 }
             }

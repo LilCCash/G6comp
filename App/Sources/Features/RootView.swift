@@ -73,26 +73,26 @@ struct RouteView: View {
         case .mission(let id):
             if let m = store.missions.first(where: { $0.id == id }) {
                 InfoDetailView(key: "mission:\(m.id)", title: m.name, spoiler: m.spoiler, provenance: m.provenance, doneLabel: "Completata", rows: [
-                    ("Capitolo", m.chapter), ("Protagonista", m.protagonist?.capitalized),
+                    ("Capitolo", m.chapter.map(IT.chapter)), ("Protagonista", IT.protagonist(m.protagonist)),
                     ("Ordine", m.order.map(String.init)), ("Sintesi", m.summary)])
             } else { MissingView() }
         case .cheat(let id):
             if let c = store.cheats.first(where: { $0.id == id }) {
                 InfoDetailView(key: "cheat:\(c.id)", title: c.name, spoiler: c.spoiler, provenance: c.provenance, doneLabel: "Provato", rows: [
-                    ("Categoria", c.category), ("Effetto", c.effect), ("Input", c.inputs), ("Tieni premuto", c.hold),
+                    ("Categoria", c.category.map(IT.cheatCategory)), ("Effetto", c.effect), ("Input", c.inputs), ("Tieni premuto", c.hold),
                     ("Numero telefono", c.phoneNumber), ("Piattaforme", c.platforms),
                     ("Disattiva trofei", c.disablesTrophies ? "Sì" : "No"), ("Disattiva salvataggio", c.disablesSaving ? "Sì" : "No")])
             } else { MissingView() }
         case .trophy(let id):
             if let t = store.trophies.first(where: { $0.id == id }) {
                 InfoDetailView(key: "trophy:\(t.id)", title: t.name, spoiler: t.spoiler, provenance: t.provenance, doneLabel: "Ottenuto", rows: [
-                    ("Descrizione", t.description), ("Grado", t.grade), ("Gamerscore", t.gamerscore.map(String.init)),
+                    ("Descrizione", t.description), ("Grado", t.grade.map(IT.trophyGrade)), ("Gamerscore", t.gamerscore.map(String.init)),
                     ("Nascosto", t.hidden ? "Sì" : "No"), ("Mancabile", t.missable ? "Sì" : "No")])
             } else { MissingView() }
         case .challenge(let id):
             if let c = store.challenges.first(where: { $0.id == id }) {
                 InfoDetailView(key: "challenge:\(c.id)", title: c.name, spoiler: c.spoiler, provenance: c.provenance, doneLabel: "Completata", rows: [
-                    ("Categoria", c.category), ("Requisito", c.requirement),
+                    ("Categoria", c.category.map(IT.challengeCategory)), ("Requisito", c.requirement),
                     ("Obiettivo", c.target.map { String(format: "%g", $0) }),
                     ("Mancabile", c.missable ? "Sì" : "No"), ("Facile", c.quickWin ? "Sì" : "No")])
             } else { MissingView() }
