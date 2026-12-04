@@ -10,15 +10,16 @@ Sources/ViceCityKit/
   Cache/ResourceCache      cache disco per immagini/tile (dedup, 404, LRU)
   Model/                   Catalog (Vehicle, Weapon, Mission, Cheat, Trophy, Challenge), MapModels, Provenance/Trust
   Sources/                 SourceCatalog, SourceManager (JSON), Parsers, OnDemandDetails (GTA Town API, gtadb, WorkshopLinker), ViceCity (client+sync), JSONValue
+  Style/                   modelli e parser di abbigliamento, capelli/tatuaggi, parti e build veicolo, indici GTA6Help (HTMLScan = lettura HTML minima)
   Normalize/               TextNormalizer, PlaceDeduper (+ChangeSet)
   Search/                  SearchIndex (prefisso, sinonimi IT→EN, typo), SearchDocuments
-Tests/ViceCityKitTests/    43 test, Fixtures/ = estratti reali minimi delle fonti
+Tests/ViceCityKitTests/    52 test, Fixtures/ = estratti reali minimi delle fonti
 App/Sources/
   Theme/                   palette Vice City, pannelli, StatBar, AttributionLink, CachedImage
   Map/TileLoader           tile in memoria (tetto 160) da ResourceCache
   Data/AppStore            stato app: carica da cache poi rete, parsing fuori dal main actor, indice ricerca
   Data/Progress            ProgressEntry (SwiftData) + ProgressControls
-  Features/                Root(tab+Route), Home, Map, Garage, Characters, Explore, Database(+Fonti, chiave vice-city), GlobalSearch, Details, VCViews
+  Features/                Root(tab+Route), Home, Map, Garage, Characters, Explore, Database(+Fonti, chiave vice-city), GlobalSearch, Details, VCViews, StyleViews (capi, capelli, tatuaggi, parti, build), HubViews (segreti/soldi/proprietà)
 ```
 
 ## Flusso dati
@@ -31,7 +32,8 @@ App/Sources/
 - **Dedup**: nome normalizzato + ≤10 m + nessuna fonte in comune; vince il `Trust` più alto, le altre fonti si accodano a `provenance`. Punti vicini della stessa fonte restano separati (es. due casseforti).
 - **Trust**: gtavimap/gtadb = community; posizioni a mano di GTA6Help = unverified. Un dato con trust minore non sovrascrive uno maggiore.
 - **GTA Town mappa disattivata di default** (licenza non chiara per app). GTA6Help come base mappa (riuso esplicito con credito).
-- **vice-city.app**: sync incrementale a piccoli passi (5 req/g col piano gratuito), stato per collezione su file; senza chiave resta inattiva.
+- **Pagine HTML pubbliche** (GTA6Help, GTA Town) lette solo dal `SourceManager` con `Accept: text/html`, intervallo minimo 3–7 giorni ("Aggiorna ora" non le forza), parser lossy con fixture reali. Nessuna chiave.
+- **vice-city.app** (facoltativa): sync incrementale a piccoli passi (5 req/g col piano gratuito), stato per collezione su file; senza chiave resta inattiva.
 - **Spoiler**: flag fonte + note sensibili coperte; toggle globale in Database.
 - **SwiftData** solo per preferiti/completati/posseduti/note; chiave `"<tipo>:<id>"`. CloudKit non attivato (richiede account/capability).
 - **Font**: system rounded heavy italic (nessun font con licenza da gestire). Liquid Glass limitato a `.ultraThinMaterial` (tab bar, controlli mappa).

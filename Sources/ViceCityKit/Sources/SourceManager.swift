@@ -143,7 +143,7 @@ public actor SourceManager {
             return LoadResult(data: cache.data, status: status, outcome: .cacheFresh)
         }
 
-        var headers = ["Accept": "application/json", "User-Agent": "ViceCityCompanion/1.0 (personal fan app)"]
+        var headers = ["Accept": ds.accept, "User-Agent": "ViceCityCompanion/1.0 (personal fan app)"]
         if cache != nil {
             if let etag = status.etag { headers["If-None-Match"] = etag }
             if let lm = status.lastModified { headers["If-Modified-Since"] = lm }

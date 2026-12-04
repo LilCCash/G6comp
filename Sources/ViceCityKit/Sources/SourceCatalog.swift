@@ -25,6 +25,12 @@ public struct DatasetDescriptor: Identifiable, Hashable, Codable, Sendable {
     public var url: URL
     /// Intervallo minimo tra due richieste di rete per questo dataset.
     public var minRefreshInterval: TimeInterval
+    /// Header `Accept` della richiesta (le pagine HTML pubbliche non vanno richieste come JSON).
+    public var accept: String = "application/json"
+
+    public init(id: String, sourceID: String, url: URL, minRefreshInterval: TimeInterval, accept: String = "application/json") {
+        self.id = id; self.sourceID = sourceID; self.url = url; self.minRefreshInterval = minRefreshInterval; self.accept = accept
+    }
 }
 
 /// Elenco delle fonti realmente verificate (4 dic 2026). Non aggiungere endpoint non verificati.
@@ -40,6 +46,20 @@ public enum SourceCatalog {
             categories: ["Veicoli", "Armi", "Missioni", "Trofei", "Trucchi", "Sfide"],
             enabledByDefault: true,
             notes: "Nessuna chiave. Il campo spoiler va rispettato. Sincronizzare almeno ogni 30 giorni."),
+        SourceDescriptor(
+            id: "gta6help-pages", name: "GTA6Help (abbigliamento, segreti, soldi)", homepage: "https://gta6help.com/clothing/",
+            access: .publicJSON,
+            licence: "Pagina pubblica consentita da robots.txt; i testi del sito restano dell'autore. Si leggono solo dati fattuali (nome, tipo, prezzi, negozi) una volta ogni 7 giorni, con credito e link.",
+            attribution: "Data: gta6help.com",
+            categories: ["Abbigliamento Jason/Lucia", "Segreti", "Soldi"], enabledByDefault: true,
+            notes: "Nessuna chiave. /clothing/ (1.467 capi) e gli indici /secrets/, /money/, /properties/: titolo, stato dichiarato e sintesi, poi link all'articolo. Spegnibile qui."),
+        SourceDescriptor(
+            id: "gtatown-style", name: "GTA Town (Hair & beauty, parti veicolo, build)", homepage: "https://gtatown.com/appearance/hairstyles",
+            access: .publicJSON,
+            licence: "Pagine pubbliche consentite da robots.txt. La licenza dati di GTA Town elenca veicoli, armi, missioni, trofei, trucchi, sfide: queste pagine non vi sono comprese, quindi si leggono su richiesta, per uso personale, con credito \"Source: gtatown.com\" e link; le build sono di giocatori (credito all'autore).",
+            attribution: GTATown.attribution,
+            categories: ["Capelli", "Tatuaggi", "Parti veicolo", "Build"], enabledByDefault: true,
+            notes: "Nessuna chiave. Hair/tattoo: 1 richiesta ogni 7 giorni. Parti: 1 pagina per veicolo aperto, in cache 7 giorni."),
         SourceDescriptor(
             id: "gtatown-map", name: "GTA Town (mappa community)", homepage: "https://gtatown.com/creators/data",
             access: .publicJSON,
@@ -103,6 +123,14 @@ public enum SourceCatalog {
     public static let datasets: [DatasetDescriptor] = [
         town("vehicles"), town("weapons"), town("missions"), town("cheats"), town("trophies"), town("challenges"),
         town("locations"), town("collectibles"),
+        DatasetDescriptor(id: "gta6help.clothing", sourceID: "gta6help-pages", url: GTA6HelpClothing.indexURL,
+                          minRefreshInterval: 7 * day, accept: "text/html"),
+        DatasetDescriptor(id: "gtatown.hair", sourceID: "gtatown-style", url: GTATownBeauty.hairURL,
+                          minRefreshInterval: 7 * day, accept: "text/html"),
+        DatasetDescriptor(id: "gtatown.tattoos", sourceID: "gtatown-style", url: GTATownBeauty.tattooURL,
+                          minRefreshInterval: 7 * day, accept: "text/html"),
+        GTATownGarage.buildsIndex,
+        GTA6HelpHub.dataset(section: "secrets")!, GTA6HelpHub.dataset(section: "money")!, GTA6HelpHub.dataset(section: "properties")!,
         DatasetDescriptor(id: "gta6help.places", sourceID: "gta6help-map",
                           url: URL(string: "https://gta6help.com/map/data/places.json")!, minRefreshInterval: day),
         DatasetDescriptor(id: "gta6help.categories", sourceID: "gta6help-map",

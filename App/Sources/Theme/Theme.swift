@@ -108,3 +108,26 @@ struct AttributionLink: View {
         }
     }
 }
+
+extension Color {
+    /// "#rrggbb" → Color; valori non validi diventano grigio (mai un crash per un dato difettoso).
+    init(hex: String) {
+        let h = hex.trimmingCharacters(in: CharacterSet(charactersIn: "#"))
+        guard h.count == 6, let v = UInt32(h, radix: 16) else { self = .gray; return }
+        self.init(red: Double((v >> 16) & 0xFF) / 255, green: Double((v >> 8) & 0xFF) / 255, blue: Double(v & 0xFF) / 255)
+    }
+}
+
+struct Swatches: View {
+    let hexes: [String]
+    var limit = 8
+    var body: some View {
+        HStack(spacing: 4) {
+            ForEach(Array(hexes.prefix(limit).enumerated()), id: \.offset) { _, h in
+                Circle().fill(Color(hex: h)).frame(width: 14, height: 14)
+                    .overlay(Circle().strokeBorder(.white.opacity(0.25), lineWidth: 0.5))
+            }
+        }
+        .accessibilityHidden(true)
+    }
+}

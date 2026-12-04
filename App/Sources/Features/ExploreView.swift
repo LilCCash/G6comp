@@ -31,14 +31,22 @@ struct ExploreView: View {
                     }
                 }
                 Section {
-                    ForEach([ViceCityCollection.secrets, .heists, .codes, .fences], id: \.self) { c in
-                        NavigationLink(value: Route.vcList(collection: c.rawValue, character: nil)) {
-                            HStack { Text(c.title); Spacer(); Text("\(store.entries(c).count)\(store.vcStates[c]?.total.map { "/\($0)" } ?? "")").foregroundStyle(.secondary) }
-                        }
-                    }
-                    if !store.hasViceCityKey { Text("Servono la chiave gratuita di vice-city.app (Database › Fonti e aggiornamenti).").font(.footnote).foregroundStyle(.secondary) }
+                    hubLink("secrets", "Easter egg e segreti riportati")
+                    hubLink("money", "Soldi e rapine: guide")
+                    hubLink("properties", "Proprietà e garage: guide")
                 } header: {
-                    Label("Segreti, rapine e codici (vice-city.app)", systemImage: "lock.open").font(.vcTitle(14)).foregroundStyle(VC.sunset)
+                    Label("Guide con stato (GTA6Help)", systemImage: "doc.text.magnifyingglass").font(.vcTitle(14)).foregroundStyle(VC.sunset)
+                }
+                if store.hasViceCityKey || ViceCityCollection.allCases.contains(where: { !store.entries($0).isEmpty }) {
+                    Section {
+                        ForEach([ViceCityCollection.secrets, .heists, .codes, .fences], id: \.self) { c in
+                            NavigationLink(value: Route.vcList(collection: c.rawValue, character: nil)) {
+                                HStack { Text(c.title); Spacer(); Text("\(store.entries(c).count)\(store.vcStates[c]?.total.map { "/\($0)" } ?? "")").foregroundStyle(.secondary) }
+                            }
+                        }
+                    } header: {
+                        Label("Segreti, rapine e codici (vice-city.app, facoltativo)", systemImage: "lock.open").font(.vcTitle(14)).foregroundStyle(VC.sunset)
+                    }
                 }
                 Section("Sfide") {
                     NavigationLink("Sfide (\(store.challenges.count))") { ChallengesList() }
@@ -52,6 +60,14 @@ struct ExploreView: View {
             .globalSearchToolbar($showSearch)
             .routeDestinations()
             .vcScreen()
+        }
+    }
+}
+
+extension ExploreView {
+    @ViewBuilder fileprivate func hubLink(_ section: String, _ title: String) -> some View {
+        NavigationLink(value: Route.hub(section)) {
+            HStack { Text(title); Spacer(); Text("\(store.hub[section]?.count ?? 0)").foregroundStyle(.secondary) }
         }
     }
 }

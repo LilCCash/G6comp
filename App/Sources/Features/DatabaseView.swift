@@ -104,7 +104,7 @@ struct SourcesView: View {
     var body: some View {
         @Bindable var store = store
         List {
-            Section("vice-city.app: chiave personale") {
+            Section("vice-city.app (facoltativo, serve una chiave personale)") {
                 SecureField("Chiave API (mn_live_…)", text: $keyDraft).textContentType(.password).autocorrectionDisabled()
                 HStack {
                     Button("Salva") { store.setViceCityKey(keyDraft); keyDraft = "" }.disabled(keyDraft.isEmpty)
@@ -125,7 +125,7 @@ struct SourcesView: View {
                             .font(.caption.monospacedDigit()).foregroundStyle(.secondary)
                     }
                 }
-                Text("Piano gratuito: 5 richieste al giorno, 25 voci per richiesta. La chiave sta nel Keychain del dispositivo, mai nel codice.").font(.caption2).foregroundStyle(.secondary)
+                Text("Non serve per usare l'app: tutto il resto funziona senza chiavi. Con il piano gratuito: 5 richieste al giorno, 25 voci per richiesta. La chiave sta nel Keychain, mai nel codice.").font(.caption2).foregroundStyle(.secondary)
             }
             Section("Cache immagini e mappa") {
                 HStack { Text("Su disco"); Spacer(); Text(cacheSize).foregroundStyle(.secondary) }

@@ -22,7 +22,7 @@ Toolchain: `https://download.swift.org/swift-6.0.3-release/ubuntu2404/swift-6.0.
 `IOS_CERT_P12_BASE64` (certificato .p12 in base64), `IOS_CERT_PASSWORD`, `IOS_PROVISION_PROFILE_BASE64` (.mobileprovision in base64), `IOS_TEAM_ID`. Variable opzionale `IOS_EXPORT_METHOD` (`ad-hoc` default | `development` | `app-store-connect`). Il profilo deve riferirsi al bundle id `app.vicecity.companion` (modificabile in `project.yml` e nel workflow `BUNDLE_ID`) e contenere l'UDID dell'iPhone (ad-hoc/development). Account Apple Developer necessario per installare un IPA firmato.
 
 ## Stato verifiche (2026-12-04)
-- `swift test` su Linux (Swift 6.0.3): 45/45 passati (inclusi test di carico).
+- `swift test` su Linux (Swift 6.0.3): 52/52 passati (parser HTML su fixture reali, test di carico).
 - `tests.yml`: `kit` e `app-compile` verdi (commit `9e6bee8`). Job `ui-tests` (XCUITest su Simulator, 3 test di navigazione) aggiunto: vedere l'esito in Actions.
 - `build-ipa.yml`: mai eseguito (richiede il file su `main`).
 - Se `app-compile` resta senza step e viene annullato dopo 15 min, il runner macOS non è stato assegnato: rilanciare con `rerun-failed-jobs`.

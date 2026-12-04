@@ -45,7 +45,6 @@ public struct VCPage: Sendable {
     public var nextCursor: String?
 }
 
-private struct Skip: Decodable {}
 private struct VCLossy: Decodable {
     var items: [VCEntry] = []
     var skipped = 0

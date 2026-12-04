@@ -194,12 +194,7 @@ struct VehicleDetailView: View {
                 .buttonStyle(.bordered).tint(VC.turquoise)
                 .frame(maxWidth: .infinity, alignment: .leading).panel(glow: VC.turquoise)
 
-                VStack(alignment: .leading, spacing: 6) {
-                    SectionTitle("Personalizzazioni")
-                    Text("Nessuna fonte consultata pubblica un catalogo di modifiche per singolo veicolo (cerchi, paraurti, spoiler, prezzi): per non inventare dati l'app mostra solo l'officina indicata da GTA Town. Se una fonte le pubblicherà, si aggiungono qui.")
-                        .font(.footnote).foregroundStyle(.secondary)
-                }
-                .frame(maxWidth: .infinity, alignment: .leading).panel(glow: VC.anthracite)
+                VehicleCustomizationSection(vehicle: vehicle)
 
                 ProgressControls(key: "vehicle:\(vehicle.id)", doneLabel: "Trovato", showOwned: true).panel(glow: VC.turquoise)
                 AttributionLink(provenance: vehicle.provenance)

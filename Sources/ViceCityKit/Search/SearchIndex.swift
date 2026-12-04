@@ -1,7 +1,7 @@
 import Foundation
 
 public enum SearchKind: String, CaseIterable, Codable, Sendable {
-    case vehicle, weapon, mission, cheat, trophy, challenge, place, entry
+    case vehicle, weapon, mission, cheat, trophy, challenge, place, entry, clothing, beauty, article
 }
 
 public struct SearchDocument: Identifiable, Hashable, Sendable {

@@ -8,9 +8,9 @@ public struct ParseResult<T: Sendable>: Sendable {
     public var upstreamUpdated: String?
 }
 
-private struct Skip: Decodable {}
+struct Skip: Decodable {}
 
-private struct LossyList<T: Decodable>: Decodable {
+struct LossyList<T: Decodable>: Decodable {
     var items: [T] = []
     var skipped = 0
 

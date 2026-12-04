@@ -1,7 +1,7 @@
 # DATA_SOURCES.md
 
 Ultima verifica: **2026-12-04** (richieste reali, nessun endpoint presunto). Registrati in `SourceCatalog.swift`.
-Principio: **nulla è incluso nell'app**. Dati e immagini si scaricano quando servono (`SourceManager` per JSON, `ResourceCache` per immagini/tile) e restano in cache su disco per l'uso offline.
+Principio: **nessuna chiave, nulla incluso nell'app**. Dati e immagini si scaricano quando servono (`SourceManager` per JSON, `ResourceCache` per immagini/tile) e restano in cache su disco per l'uso offline.
 
 ## Integrate
 
@@ -26,6 +26,21 @@ Credito per `source`: gtavimap (GTAVIMap by jeanropke), gtadb (CC BY 4.0), gta6h
 Header `x-api-key`. `vc_demo` restituisce solo 5 risultati. **Piano gratuito: 5 richieste/giorno, 25 per pagina**, senza mappa GeoJSON/export/change feed; Developer €4.99/mese (1.000 req/g, 200/pagina, export). robots.txt vieta `/api/v1/` ai crawler: si usa **solo con chiave personale**, mai senza. Collezioni (4 dic 2026): vehicles 434, weapons 258, outfits 15, clothing-stores 46, secrets 109, heists 64, codes 50, fences 7, properties 25, activities 41, collectibles 109, gallery 733, … Paginazione `limit`, `cursor` (`links.next_cursor`); header `RateLimit-Remaining`.
 Implementato: `ViceCitySync` (chiave in Keychain, ≤5 richieste per esecuzione, riprende dal cursore, si ferma su quota/401/429, rinfresco dopo 7 giorni) per outfits, clothing-stores, heists (con `position` x,y in metri e `take_min/take_max`), codes (codici coperti), fences, secrets (con `status` in-game/rockstar/trailer/community, `image`, `image_credit`), properties, activities, collectibles. Con la chiave gratuita le ~14 pagine iniziali richiedono 3 giorni. Credito visibile "Data: vice-city.app".
 
+### GTA6Help — pagine pubbliche (senza chiave) — fonte `gta6help-pages`
+Verificato 4 dic 2026: robots.txt consente `/clothing/`, `/secrets/`, `/money/`, `/properties/` (disallow solo `/api/`, `/search/`, `/shop/`…). Le pagine sono HTML generato lato server; si legge **una pagina per volta, in cache 3–7 giorni**.
+- `/clothing/` (1 richiesta, ~800 KB): il catalogo è serializzato nella pagina (`catalog.cards/brands/stores`): **1.467 capi, 4.258 colorazioni, 896 per Jason e 956 per Lucia**, con tipo, marca, prezzi per colore, colori (hex), negozi (127), come si ottiene (negozio/guardaroba/collezionabile). Parser: `GTA6HelpClothing`.
+- `/secrets/`, `/money/`, `/properties/`: indice di articoli (titolo, **stato dichiarato dal sito: Confirmed/Reported**, sintesi, data). Si mostra l'indice e si rimanda all'articolo; nessun testo completo copiato. 26 segreti (tutti "Reported" al 4 dic), 6 guide soldi, 3 proprietà. Parser: `GTA6HelpHub`.
+- **Licenza**: i termini dicono che il testo degli articoli è dell'autore e non vietano la lettura automatica; robots consente. Si usano solo dati fattuali (nome, prezzo, negozio, stato) con credito "Data: gta6help.com" e link all'originale. La fonte è spegnibile nelle Fonti.
+
+### GTA Town — pagine Style e Garage (senza chiave) — fonte `gtatown-style`
+robots.txt consente `/`. La licenza dati di GTA Town (veicoli, armi, missioni, trofei, trucchi, sfide) **non copre** queste pagine: per questo si leggono solo su richiesta, per uso personale, con credito "Source: gtatown.com" e link; i dati non sono ripubblicati.
+- `/appearance/hairstyles` e `/appearance/tattoos` (1 richiesta ciascuna): **220 acconciature** (154 + 66 stili creativi), 74 colori capelli, 43 stili barba + 6 colori barba, **726 tatuaggi** in 8 zone del corpo, ognuno con per chi (Jason/Lucia), prezzo, saloni/studi. Parser: `GTATownBeauty`.
+- `/garage/vehicles/<slug>` (1 pagina per veicolo aperto, cache 7 giorni): **"Where to mod it"** (officina specialista) e **"Parts and prices"** raggruppati per categoria (es. Vitello: 86 parti, $300–$6.000: paraurti, alettoni, splitter, diffusori, minigonne, cofani, tetto, scarichi, luci, livree…). Parser: `GTATownGarage.parseCatalog`.
+- `/garage/builds` (1 richiesta, 3 giorni) e `/garage/builds/<id>`: **166 build di giocatori** (vernice, cerchi, parti con prezzo, officina) con credito all'autore (YouTube/Reddit). Dato di giocatori, non verificato da GTA Town.
+
+### vice-city.app — facoltativo
+Non è più necessaria: l'app è completa senza chiave. Con la chiave personale aggiunge outfit, negozi, rapine con bottino, codici, segreti con stato (vedi sotto).
+
 ## Solo collegamento (nessuna estrazione)
 | Sito | Esito 4 dic 2026 |
 |---|---|
@@ -38,7 +53,10 @@ Implementato: `ViceCitySync` (chiave in Keychain, ≤5 richieste per esecuzione,
 Nella schermata Fonti hanno un pulsante per aprire il sito.
 
 ## Lacune dichiarate
-Catalogo modifiche per veicolo (cerchi, paraurti, spoiler, prezzi); acconciature/barbe/trucco/tatuaggi/capi con prezzo di Jason e Lucia (GTA Town: 1.467 capi solo sul sito; vice-city.app ha outfit e negozi); easter egg con stato per i punti delle mappe community. Mai inventati: la UI mostra stato vuoto motivato.
+- Parti veicolo: il catalogo "Parts and prices" esiste per i veicoli modificabili che GTA Town elenca; per gli altri la scheda non ha parti e l'app lo dice. Cerchi/colori non hanno un catalogo a parte: compaiono nelle build dei giocatori.
+- Trucco/cosmetici non elencati nelle fonti (solo acconciature, barba, colori, tatuaggi, capi).
+- Easter egg: stato solo per gli articoli GTA6Help (tutti "Reported", nessuno "Confirmed" al 4 dic) e per i segreti vice-city.app con chiave; i punti delle mappe community non hanno stato e non sono presentati come fatti.
+- Le pagine HTML possono cambiare struttura: i parser sono tolleranti (contano gli elementi scartati) e falliscono in modo esplicito senza cancellare la cache.
 
 ## Aggiornamento
 `SourceManager`: 24 h minimo per dataset, ETag/If-Modified-Since → 304, retry 2× con backoff (Retry-After), mai sovrascrivere la cache con vuoto/errore, `ChangeSet` dopo il download. `ResourceCache`: max 4 richieste parallele, dedup, 404 ricordati 7 giorni, tetto 250 MB con eviction LRU. Verifica endpoint: `tests.yml` con `live=true`.

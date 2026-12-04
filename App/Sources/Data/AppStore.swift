@@ -24,6 +24,10 @@ final class AppStore {
     private(set) var challenges: [Challenge] = []
     private(set) var places: [MapPlace] = []
     private(set) var categories: [MapCategory] = []
+    private(set) var clothing: [ClothingItem] = []
+    private(set) var beauty: [BeautyItem] = []
+    private(set) var builds: [BuildSummary] = []
+    private(set) var hub: [String: [HubArticle]] = [:]
     private(set) var searchIndex = SearchIndex(documents: [])
     private var baseDocs: [SearchDocument] = []
 
@@ -69,8 +73,15 @@ final class AppStore {
         images = imageCache
         tiles = TileLoader(cache: imageCache)
         showSpoilers = UserDefaults.standard.bool(forKey: "showSpoilers")
-        enabledSources = Set(UserDefaults.standard.stringArray(forKey: "enabledSources")
-                             ?? SourceCatalog.sources.filter(\.enabledByDefault).map(\.id))
+        // Le fonti aggiunte dopo il primo avvio si attivano da sole se sono "acceso di default" (una volta sola).
+        var enabled = Set(UserDefaults.standard.stringArray(forKey: "enabledSources")
+                          ?? SourceCatalog.sources.filter(\.enabledByDefault).map(\.id))
+        let known = Set(UserDefaults.standard.stringArray(forKey: "knownSources") ?? [])
+        if UserDefaults.standard.object(forKey: "enabledSources") != nil {
+            for src in SourceCatalog.sources where src.enabledByDefault && !known.contains(src.id) { enabled.insert(src.id) }
+        }
+        UserDefaults.standard.set(SourceCatalog.sources.map(\.id), forKey: "knownSources")
+        enabledSources = enabled
         enabledCategories = Set(UserDefaults.standard.stringArray(forKey: "enabledCategories")
                                 ?? ["safes", "banks", "mod-shops", "barbers", "tattoos", "easter-eggs", "garages"])
         recentSearches = UserDefaults.standard.stringArray(forKey: "recentSearches") ?? []
@@ -106,7 +117,9 @@ final class AppStore {
         // Richieste in parallelo; il manager rispetta gli intervalli minimi e coalesce le richieste.
         let results = await withTaskGroup(of: (String, LoadResult?).self) { group in
             for ds in datasets {
-                group.addTask { (ds.id, cacheOnly ? await manager.cached(ds) : await manager.load(ds, force: force)) }
+                // Le pagine HTML rispettano sempre l'intervallo minimo, anche con "Aggiorna ora".
+                let forced = force && ds.accept == "application/json"
+                group.addTask { (ds.id, cacheOnly ? await manager.cached(ds) : await manager.load(ds, force: forced)) }
             }
             var out: [String: LoadResult] = [:]
             for await (id, r) in group { if let r { out[id] = r } }
@@ -127,6 +140,10 @@ final class AppStore {
         if let v = parsed.challenges { challenges = v }
         if let v = parsed.places { places = v }
         if let v = parsed.categories { categories = v }
+        if let v = parsed.clothing { clothing = v }
+        if let v = parsed.beauty { beauty = v }
+        if let v = parsed.builds { builds = v }
+        for (k, v) in parsed.hub { hub[k] = v }
         if let d = parsed.docs { baseDocs = d; await rebuildIndex() }
 
         var changes: [String] = []
@@ -164,6 +181,8 @@ final class AppStore {
         var vehicles: [Vehicle]?; var weapons: [Weapon]?; var missions: [Mission]?
         var cheats: [Cheat]?; var trophies: [Trophy]?; var challenges: [Challenge]?
         var places: [MapPlace]?; var categories: [MapCategory]?
+        var clothing: [ClothingItem]?; var beauty: [BeautyItem]?; var builds: [BuildSummary]?
+        var hub: [String: [HubArticle]] = [:]
         var docs: [SearchDocument]?
     }
 
@@ -180,6 +199,19 @@ final class AppStore {
         p.trophies = town("gtatown.trophies", Trophy.self)
         p.challenges = town("gtatown.challenges", Challenge.self)
         p.categories = r["gta6help.categories"]?.data.flatMap { try? GTA6HelpParser.parseCategories(from: $0).items }
+
+        p.clothing = r["gta6help.clothing"]?.data.flatMap { try? GTA6HelpClothing.parse(html: $0).items }
+        var beautyAll: [BeautyItem] = []
+        var anyBeauty = false
+        for id in ["gtatown.hair", "gtatown.tattoos"] {
+            if let d = r[id]?.data, let items = try? GTATownBeauty.parse(html: d).items { beautyAll += items; anyBeauty = true }
+        }
+        if anyBeauty { p.beauty = beautyAll }
+        p.builds = r[GTATownGarage.buildsIndex.id]?.data.flatMap { try? GTATownGarage.parseBuilds(html: $0).items }
+
+        for sec in GTA6HelpHub.sections {
+            if let d = r["gta6help.hub.\(sec)"]?.data, let items = try? GTA6HelpHub.parse(html: d, section: sec).items { p.hub[sec] = items }
+        }
 
         var all: [MapPlace] = []
         var anyPlaces = false
@@ -201,6 +233,9 @@ final class AppStore {
         docs += (p.trophies ?? []).map(SearchDocuments.trophy)
         docs += (p.challenges ?? []).map(SearchDocuments.challenge)
         docs += (p.places ?? []).map(SearchDocuments.place)
+        docs += (p.clothing ?? []).map(SearchDocuments.clothing)
+        docs += (p.beauty ?? []).map(SearchDocuments.beauty)
+        docs += p.hub.values.flatMap { $0 }.map(SearchDocuments.article)
         if !docs.isEmpty { p.docs = docs }
         return p
     }
@@ -215,6 +250,19 @@ final class AppStore {
     func weaponDetail(slug: String) async -> WeaponDetail? {
         guard let ds = GTATownDetails.weaponDataset(slug: slug), let data = await manager.load(ds).data else { return nil }
         return try? GTATownDetails.parseWeapon(data)
+    }
+
+    /// Parti e prezzi del veicolo, scaricati dalla scheda GTA Town quando la si apre (cache 7 giorni).
+    func vehicleCatalog(slug: String) async -> VehicleCatalog? {
+        guard enabledSources.contains("gtatown-style"), let ds = GTATownGarage.vehiclePageDataset(slug: slug),
+              let data = await manager.load(ds).data else { return nil }
+        return try? GTATownGarage.parseCatalog(html: data)
+    }
+
+    func buildDetail(id: String) async -> BuildDetail? {
+        guard enabledSources.contains("gtatown-style"), let ds = GTATownGarage.buildDataset(id: id),
+              let data = await manager.load(ds).data else { return nil }
+        return try? GTATownGarage.parseBuildDetail(html: data)
     }
 
     func landmark(forPlaceID id: String) async -> LandmarkDetail? {

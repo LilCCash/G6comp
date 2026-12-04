@@ -43,4 +43,23 @@ public enum SearchDocuments {
                        subtitle: collection.title,
                        keywords: [e.summary, e.text("category"), e.text("kind"), e.text("place"), e.text("character"), e.text("store")].compactMap { $0 }.joined(separator: " "))
     }
+
+    public static func clothing(_ c: ClothingItem) -> SearchDocument {
+        let who = c.who.map { $0.capitalized }.joined(separator: " e ")
+        return SearchDocument(id: "clothing:" + c.id, kind: .clothing, title: c.name,
+                              subtitle: [c.typeTitle, c.brand, who].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · "),
+                              keywords: ([c.type, c.brand ?? ""] + c.stores).joined(separator: " "))
+    }
+
+    public static func beauty(_ b: BeautyItem) -> SearchDocument {
+        let who = b.who.map { $0.capitalized }.joined(separator: " e ")
+        return SearchDocument(id: "beauty:" + b.id, kind: .beauty, title: b.name,
+                              subtitle: [b.kind.title, b.zoneTitle, who].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · "),
+                              keywords: ([b.kind.rawValue, b.zone ?? ""] + b.places).joined(separator: " "))
+    }
+
+    public static func article(_ a: HubArticle) -> SearchDocument {
+        SearchDocument(id: "article:" + a.id, kind: .article, title: a.title,
+                       subtitle: [a.section.capitalized, a.statusTitle].joined(separator: " · "), keywords: a.summary ?? "")
+    }
 }

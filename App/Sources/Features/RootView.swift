@@ -26,6 +26,8 @@ enum Route: Hashable {
     case placeList(title: String, categories: [String])
     case entry(collection: String, slug: String)
     case vcList(collection: String, character: String?)
+    case hub(String), article(String)
+    case clothing(String), clothingList(who: String), beauty(String), beautyList(who: String, kinds: [String], title: String), build(String)
 }
 
 extension View {
@@ -51,6 +53,14 @@ struct RouteView: View {
 
     var body: some View {
         switch route {
+        case .hub(let section): HubListView(section: section)
+        case .article(let id): HubArticleView(id: id)
+        case .clothing(let slug): ClothingDetailView(slug: slug)
+        case .clothingList(let who): ClothingListView(who: Protagonist(rawValue: who) ?? .lucia)
+        case .beauty(let id): BeautyDetailView(id: id)
+        case .beautyList(let who, let kinds, let title):
+            BeautyListView(who: Protagonist(rawValue: who) ?? .lucia, kinds: kinds.compactMap(BeautyKind.init(rawValue:)), title: title)
+        case .build(let id): BuildDetailView(id: id)
         case .vehicle(let id):
             if let v = store.vehicles.first(where: { $0.id == id }) { VehicleDetailView(vehicle: v) } else { MissingView() }
         case .weapon(let id):
