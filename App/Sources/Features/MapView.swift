@@ -129,7 +129,7 @@ struct MapView: View {
                 b.sx += s.x; b.sy += s.y; b.gx += p.coordinate.x; b.gy += p.coordinate.y; b.n += 1
                 bins[key] = b
             } else {
-                bins[key] = (s.x, s.y, p.coordinate.x, p.coordinate.y, 1, p)
+                bins[key] = (sx: Double(s.x), sy: Double(s.y), gx: p.coordinate.x, gy: p.coordinate.y, n: 1, first: p)
             }
         }
         return bins.values.map { b in
