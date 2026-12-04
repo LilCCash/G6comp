@@ -30,11 +30,21 @@ struct ExploreView: View {
                         Label(s.title, systemImage: s.icon).font(.vcTitle(14)).foregroundStyle(VC.sunset)
                     }
                 }
+                Section {
+                    ForEach([ViceCityCollection.secrets, .heists, .codes, .fences], id: \.self) { c in
+                        NavigationLink(value: Route.vcList(collection: c.rawValue, character: nil)) {
+                            HStack { Text(c.title); Spacer(); Text("\(store.entries(c).count)\(store.vcStates[c]?.total.map { "/\($0)" } ?? "")").foregroundStyle(.secondary) }
+                        }
+                    }
+                    if !store.hasViceCityKey { Text("Servono la chiave gratuita di vice-city.app (Database › Fonti e aggiornamenti).").font(.footnote).foregroundStyle(.secondary) }
+                } header: {
+                    Label("Segreti, rapine e codici (vice-city.app)", systemImage: "lock.open").font(.vcTitle(14)).foregroundStyle(VC.sunset)
+                }
                 Section("Sfide") {
                     NavigationLink("Sfide (\(store.challenges.count))") { ChallengesList() }
                 }
                 Section {
-                    Text("Le voci provengono da mappe della community: nessuna distinzione automatica tra \"confermato\" e \"ipotesi\" è disponibile nelle fonti importate, quindi l'app non classifica le teorie come fatti. Le note di casseforti ed easter egg sono coperte finché non le mostri.")
+                    Text("Per i segreti di vice-city.app lo stato è indicato (confermato nel gioco, Rockstar, trailer, community). I punti delle mappe community non hanno uno stato: non sono presentati come fatti verificati. Note, codici e spoiler restano coperti finché non li mostri.")
                         .font(.footnote).foregroundStyle(.secondary)
                 }
             }

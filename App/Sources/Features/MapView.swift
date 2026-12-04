@@ -2,10 +2,11 @@ import SwiftUI
 import ViceCityKit
 
 /// Mappa interattiva in coordinate di gioco (metri). Nessun MapKit: le coordinate GTA non sono GPS.
-/// Base: griglia di gioco e confini di Leonida; nessun tile con licenza verificata è ancora integrato
+/// Base: immagini di api.gtadb.org/staticmap scaricate a richiesta per l'area visibile e tenute in cache
 /// (vedi DATA_SOURCES.md). I marker sono raggruppati in cluster nello spazio schermo.
 struct MapView: View {
     @Environment(AppStore.self) private var store
+    @Environment(\.displayScale) private var displayScale
     @State private var center = GameCoordinate(x: -3600, y: 1100)
     @State private var scale = 0.03                  // pixel per metro
     @State private var dragOrigin: GameCoordinate?
@@ -19,7 +20,23 @@ struct MapView: View {
 
     private struct Cluster { var point: CGPoint; var game: GameCoordinate; var count: Int; var place: MapPlace?; var color: Color }
 
+    // Tile della mappa base (api.gtadb.org/staticmap), scaricati e messi in cache solo per l'area visibile.
+    private var tileZoom: Int { MapTiles.zoom(forPixelsPerMetre: scale * displayScale * 0.75) }
+
+    private var visibleRect: GameRect {
+        let a = toGame(.zero, size), b = toGame(CGPoint(x: size.width, y: size.height), size)
+        return GameRect(minX: a.x, minY: b.y, maxX: b.x, maxY: a.y)
+    }
+
+    private var wantedTiles: [TileID] {
+        guard size.width > 0 else { return [] }
+        let z = tileZoom, rect = visibleRect
+        let list = (max(MapTiles.minZoom, z - 2)...z).flatMap { MapTiles.tiles(covering: rect, z: $0) }
+        return Array(list.prefix(90))
+    }
+
     var body: some View {
+        let _ = store.tiles.version     // registra la dipendenza: ridisegna quando arriva un tile
         NavigationStack(path: $path) {
             GeometryReader { geo in
                 ZStack {
@@ -27,6 +44,12 @@ struct MapView: View {
                         .gesture(panAndZoom)
                         .onTapGesture(count: 1, coordinateSpace: .local) { handleTap($0) }
                     overlay
+                }
+                .task(id: wantedTiles) {
+                    let wanted = wantedTiles
+                    try? await Task.sleep(for: .milliseconds(150))      // debounce durante pan/zoom
+                    guard !Task.isCancelled else { return }
+                    store.tiles.request(wanted)
                 }
                 .onAppear { size = geo.size; fitLeonida(); rebuildLayers(); consumeRequest() }
                 .onChange(of: geo.size) { _, new in size = new }
@@ -116,7 +139,19 @@ struct MapView: View {
         }
     }
 
+    private func drawTiles(_ ctx: GraphicsContext, _ sz: CGSize) {
+        for t in wantedTiles {          // dal livello più basso al più alto: i dettagli coprono la base
+            guard let img = store.tiles.images[t] else { continue }
+            let b = MapTiles.bounds(of: t)
+            let p0 = toScreen(GameCoordinate(x: b.minX, y: b.maxY), sz), p1 = toScreen(GameCoordinate(x: b.maxX, y: b.minY), sz)
+            let rect = CGRect(x: p0.x - 0.5, y: p0.y - 0.5, width: p1.x - p0.x + 1, height: p1.y - p0.y + 1)
+            guard rect.intersects(CGRect(origin: .zero, size: sz)) else { continue }
+            ctx.draw(Image(uiImage: img), in: rect)
+        }
+    }
+
     private func draw(_ ctx: GraphicsContext, _ sz: CGSize) {
+        drawTiles(ctx, sz)
         // Griglia ogni 1000 m e confini di Leonida
         var grid = Path()
         let topLeft = toGame(.zero, sz), bottomRight = toGame(CGPoint(x: sz.width, y: sz.height), sz)
@@ -129,7 +164,9 @@ struct MapView: View {
         let r = GameRect.leonida
         let a = toScreen(GameCoordinate(x: r.minX, y: r.maxY), sz), b = toScreen(GameCoordinate(x: r.maxX, y: r.minY), sz)
         let bounds = Path(roundedRect: CGRect(x: a.x, y: a.y, width: b.x - a.x, height: b.y - a.y), cornerRadius: 12)
-        ctx.fill(bounds, with: .linearGradient(Gradient(colors: [VC.ocean.opacity(0.18), VC.purple.opacity(0.12)]), startPoint: a, endPoint: b))
+        if store.tiles.images.isEmpty {   // senza tile (offline, mai scaricati): sfondo neutro
+            ctx.fill(bounds, with: .linearGradient(Gradient(colors: [VC.ocean.opacity(0.18), VC.purple.opacity(0.12)]), startPoint: a, endPoint: b))
+        }
         ctx.stroke(bounds, with: .color(VC.pink.opacity(0.5)), lineWidth: 1.2)
 
         for c in clusters(sz) {
@@ -149,7 +186,7 @@ struct MapView: View {
     private var overlay: some View {
         VStack {
             HStack {
-                Text("Base: griglia di gioco · \(layerPlaces.count) luoghi attivi")
+                Text("\(MapTiles.attribution) · \(layerPlaces.count) luoghi attivi")
                     .font(.caption2).padding(.horizontal, 10).padding(.vertical, 5)
                     .background(.ultraThinMaterial, in: Capsule())
                 Spacer()
@@ -189,6 +226,8 @@ struct MapView: View {
         rebuildLayers()
         if let id = req.placeID, let p = store.place(id) {
             center = p.coordinate; scale = 0.4; selected = p
+        } else if let f = req.focus {
+            center = f; scale = 0.4
         } else if !req.categories.isEmpty {
             let pts = store.places(inCategories: Set(req.categories)).map(\.coordinate)
             if let minX = pts.map(\.x).min(), let maxX = pts.map(\.x).max(), let minY = pts.map(\.y).min(), let maxY = pts.map(\.y).max() {

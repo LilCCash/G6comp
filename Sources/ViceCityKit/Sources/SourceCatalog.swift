@@ -63,7 +63,35 @@ public enum SourceCatalog {
             attribution: "Data: vice-city.app",
             categories: ["Veicoli", "Armi", "Personaggi", "Outfit", "Segreti"],
             enabledByDefault: false,
-            notes: "Richiede chiave personale (header x-api-key) da salvare in Keychain. Non integrata finora: il piano gratuito non basta per sincronizzare cataloghi.")
+            notes: "Chiave personale (header x-api-key) salvata in Keychain. Sincronizzazione incrementale: al massimo 5 richieste/giorno col piano gratuito (outfit, negozi, rapine, codici, ricettatori, segreti). Senza chiave la fonte resta inattiva."),
+        SourceDescriptor(
+            id: "gtadb", name: "gtadb.org (mappa e punti di riferimento)", homepage: "https://api.gtadb.org",
+            access: .publicJSON,
+            licence: "API sperimentale senza chiave né limiti dichiarati. Mappa tracciata a mano; faq.gtadb.org: riuso consentito, pubblico dominio salvo diversa indicazione. Dati landmark: CC BY 4.0.",
+            attribution: "Map: gtadb.org · GTA VI Landmarks Data (CC BY 4.0), map.gtadb.org",
+            categories: ["Mappa base", "Foto punti di riferimento"],
+            enabledByDefault: true,
+            notes: "Immagini mappa da api.gtadb.org/staticmap (scale 0,001–1,0 px/m) scaricate a richiesta; i tile diretti maps.gtadb.org rispondono 403 e non vengono usati. Foto e controparti reali da api.gtadb.org/landmarks."),
+        SourceDescriptor(
+            id: "gtabase", name: "GTABase", homepage: "https://www.gtabase.com/gta-6/map/",
+            access: .linkOnly, licence: "Nessuna API o esportazione ufficiale. Solo collegamento.",
+            attribution: "GTABase", categories: ["Mappa", "Rapine", "Collezionabili"], enabledByDefault: false,
+            notes: "Verificato 4 dic 2026: nessun endpoint dati pubblico. Non si effettua scraping."),
+        SourceDescriptor(
+            id: "gta6intel", name: "GTA6Intel", homepage: "https://gta6intel.com/",
+            access: .linkOnly, licence: "I termini vietano scraping; /api/ è escluso da robots.txt; nessuna API pubblica documentata.",
+            attribution: "GTA6Intel", categories: ["Database", "Mappa"], enabledByDefault: false,
+            notes: "Solo collegamento."),
+        SourceDescriptor(
+            id: "fullsweep", name: "FullSweep", homepage: "https://fullsweepmap.com/",
+            access: .linkOnly, licence: "Nessuna API pubblica (le route /api rispondono not_found; l'API è un'offerta a pagamento).",
+            attribution: "FullSweep", categories: ["Checklist", "Mappa"], enabledByDefault: false,
+            notes: "Solo collegamento."),
+        SourceDescriptor(
+            id: "mapgenie", name: "MapGenie", homepage: "https://www.mapgenie.io/",
+            access: .linkOnly, licence: "Ziff Davis vieta scraping, estrazione automatica e creazione di dataset (robots.txt).",
+            attribution: "MapGenie", categories: ["Mappa"], enabledByDefault: false,
+            notes: "Esclusa: solo collegamento esterno. Anche leonidatool.com (pagina vuota) e gta6map.com (dominio in vendita) non offrono dati.")
     ]
 
     private static func town(_ name: String) -> DatasetDescriptor {

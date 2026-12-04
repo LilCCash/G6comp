@@ -36,4 +36,11 @@ public enum SearchDocuments {
                        subtitle: [p.categoryName, p.area].compactMap { $0 }.joined(separator: " · "),
                        keywords: p.group)
     }
+
+    /// Voce vice-city.app. L'id è "entry:<collezione>/<slug>".
+    public static func entry(_ e: VCEntry, collection: ViceCityCollection) -> SearchDocument {
+        SearchDocument(id: "entry:\(collection.rawValue)/\(e.slug)", kind: .entry, title: e.name,
+                       subtitle: collection.title,
+                       keywords: [e.summary, e.text("category"), e.text("kind"), e.text("place"), e.text("character"), e.text("store")].compactMap { $0 }.joined(separator: " "))
+    }
 }

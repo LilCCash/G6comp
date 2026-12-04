@@ -24,6 +24,8 @@ enum Route: Hashable {
     case vehicle(String), weapon(String), mission(String), cheat(String), trophy(String), challenge(String)
     case place(String)
     case placeList(title: String, categories: [String])
+    case entry(collection: String, slug: String)
+    case vcList(collection: String, character: String?)
 }
 
 extension View {
@@ -83,6 +85,12 @@ struct RouteView: View {
             if let p = store.place(id) { PlaceDetailView(place: p) } else { MissingView() }
         case .placeList(let title, let cats):
             PlaceListView(title: title, categories: Set(cats))
+        case .entry(let collection, let slug):
+            if let c = ViceCityCollection(rawValue: collection), let e = store.entry(collection: collection, slug: slug) {
+                VCEntryDetailView(entry: e, collection: c)
+            } else { MissingView() }
+        case .vcList(let collection, let character):
+            if let c = ViceCityCollection(rawValue: collection) { VCListView(collection: c, character: character) } else { MissingView() }
         }
     }
 }

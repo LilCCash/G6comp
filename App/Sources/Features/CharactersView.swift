@@ -31,8 +31,18 @@ struct CharactersView: View {
                     link("Barbieri", "barbers"); link("Tatuatori", "tattoos")
                 }
 
+                Section("Outfit e negozi (vice-city.app)") {
+                    NavigationLink(value: Route.vcList(collection: ViceCityCollection.outfits.rawValue, character: who.rawValue)) {
+                        HStack { Text("Outfit di \(who.rawValue)"); Spacer(); Text("\(store.entries(.outfits).count)").foregroundStyle(.secondary) }
+                    }
+                    NavigationLink(value: Route.vcList(collection: ViceCityCollection.clothingStores.rawValue, character: nil)) {
+                        HStack { Text("Negozi di abbigliamento"); Spacer(); Text("\(store.entries(.clothingStores).count)").foregroundStyle(.secondary) }
+                    }
+                    if !store.hasViceCityKey { Text("Servono la chiave gratuita di vice-city.app (Database › Fonti e aggiornamenti).").font(.footnote).foregroundStyle(.secondary) }
+                }
+
                 Section("Catalogo estetico") {
-                    Text("Acconciature, barbe, trucco, abiti, scarpe e tatuaggi di \(who.rawValue) non sono ancora disponibili come dati scaricabili: GTA Town mostra 1.467 capi solo sul sito (non nei file pubblici) e vice-city.app (Outfits) richiede una chiave API con limite di 5 richieste al giorno. Nessun dato è stato inventato; la sezione si popola quando una fonte è integrata (vedi DATA_SOURCES.md).")
+                    Text("Nessuna fonte consultata pubblica un catalogo completo di acconciature, barbe, trucco, tatuaggi o capi con prezzo (GTA Town mostra 1.467 capi solo sul sito, non nei file pubblici; vice-city.app elenca outfit e negozi, non ogni capo). L'app non inventa dati: mostra negozi, outfit e barbieri/tatuatori sulla mappa.")
                         .font(.footnote).foregroundStyle(.secondary)
                 }
             }

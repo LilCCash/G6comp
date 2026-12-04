@@ -9,7 +9,7 @@ struct GlobalSearchView: View {
 
     private static let titles: [SearchKind: String] = [
         .vehicle: "Veicoli", .weapon: "Armi", .mission: "Missioni", .cheat: "Trucchi",
-        .trophy: "Trofei", .challenge: "Sfide", .place: "Luoghi"
+        .trophy: "Trofei", .challenge: "Sfide", .place: "Luoghi", .entry: "Segreti, outfit, rapine, codici"
     ]
 
     private let suggestions = ["Growler", "Cerchi", "Parrucchiere", "Blimp", "Cassa forte", "UFO", "Tatuaggi", "Officina"]
@@ -64,6 +64,9 @@ struct GlobalSearchView: View {
         case .cheat: path.append(.cheat(raw))
         case .trophy: path.append(.trophy(raw))
         case .challenge: path.append(.challenge(raw))
+        case .entry:
+            let parts = raw.split(separator: "/", maxSplits: 1).map(String.init)
+            if parts.count == 2 { path.append(.entry(collection: parts[0], slug: parts[1])) }
         case .place:
             dismiss()
             store.showOnMap(placeID: raw)

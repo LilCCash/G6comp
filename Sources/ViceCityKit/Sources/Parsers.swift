@@ -122,7 +122,7 @@ public enum GTA6HelpParser {
         let credit = Dictionary(uniqueKeysWithValues: (file.sources ?? []).map { ($0.id, $0.attribution) })
         let places = file.items.items.map { r in
             MapPlace(
-                id: "gta6help:" + r.key, name: r.name,
+                id: "gta6help:" + r.key, name: r.name.trimmingCharacters(in: CharacterSet(charactersIn: "\" ")),
                 categorySlug: r.category, categoryName: r.categoryName, group: r.group,
                 coordinate: GameCoordinate(x: r.x, y: r.y),
                 area: r.area ?? r.near, note: r.note,

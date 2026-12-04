@@ -98,10 +98,39 @@ struct TrophiesList: View {
 
 struct SourcesView: View {
     @Environment(AppStore.self) private var store
+    @State private var keyDraft = ""
+    @State private var cacheSize = "…"
 
     var body: some View {
         @Bindable var store = store
         List {
+            Section("vice-city.app: chiave personale") {
+                SecureField("Chiave API (mn_live_…)", text: $keyDraft).textContentType(.password).autocorrectionDisabled()
+                HStack {
+                    Button("Salva") { store.setViceCityKey(keyDraft); keyDraft = "" }.disabled(keyDraft.isEmpty)
+                    if store.hasViceCityKey { Button("Rimuovi", role: .destructive) { store.setViceCityKey(nil) } }
+                    Spacer()
+                    Button { Task { await store.syncViceCity() } } label: {
+                        if store.vcSyncing { ProgressView() } else { Text("Sincronizza") }
+                    }
+                    .disabled(!store.hasViceCityKey || store.vcSyncing)
+                }
+                .buttonStyle(.bordered)
+                if let m = store.vcMessage { Text(m).font(.footnote) }
+                ForEach(ViceCityCollection.syncOrder, id: \.self) { c in
+                    let st = store.vcStates[c]
+                    HStack {
+                        Text(c.title).font(.footnote); Spacer()
+                        Text(st?.complete == true ? "completa (\(st?.entries.count ?? 0))" : "\(st?.entries.count ?? 0)\(st?.total.map { "/\($0)" } ?? "")")
+                            .font(.caption.monospacedDigit()).foregroundStyle(.secondary)
+                    }
+                }
+                Text("Piano gratuito: 5 richieste al giorno, 25 voci per richiesta. La chiave sta nel Keychain del dispositivo, mai nel codice.").font(.caption2).foregroundStyle(.secondary)
+            }
+            Section("Cache immagini e mappa") {
+                HStack { Text("Su disco"); Spacer(); Text(cacheSize).foregroundStyle(.secondary) }
+                Button("Svuota cache immagini", role: .destructive) { Task { await store.images.clear(); cacheSize = "0 MB" } }
+            }
             Section {
                 Button {
                     Task { await store.refreshNow() }
@@ -116,7 +145,13 @@ struct SourcesView: View {
                     let enabled = Binding(
                         get: { store.enabledSources.contains(s.id) },
                         set: { on in if on { store.enabledSources.insert(s.id) } else { store.enabledSources.remove(s.id) } })
-                    Toggle(s.name, isOn: enabled).disabled(s.access == .apiKey)
+                    if s.access == .linkOnly {
+                        if let u = URL(string: s.homepage) { Link(destination: u) { Label(s.name + " — apri il sito", systemImage: "arrow.up.right.square") } }
+                    } else if s.access == .apiKey {
+                        Text(s.name).font(.headline)
+                    } else {
+                        Toggle(s.name, isOn: enabled)
+                    }
                     Text(s.licence).font(.caption)
                     Text("Credito: \(s.attribution)").font(.caption).foregroundStyle(.secondary)
                     if let n = s.notes { Text(n).font(.caption).foregroundStyle(.secondary) }
@@ -133,6 +168,8 @@ struct SourcesView: View {
                 } header: { Text(s.homepage).font(.caption2) }
             }
         }
-        .navigationTitle("Fonti e aggiornamenti").vcScreen()
+        .navigationTitle("Fonti e aggiornamenti")
+        .task { cacheSize = ByteCountFormatter.string(fromByteCount: Int64(await store.images.sizeOnDisk()), countStyle: .file) }
+        .vcScreen()
     }
 }

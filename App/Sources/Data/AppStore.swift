@@ -8,8 +8,9 @@ enum AppTab: Hashable { case home, map, garage, characters, explore, database }
 /// Richiesta di mostrare qualcosa sulla mappa (collega schede, negozi e categorie alla mappa).
 struct MapRequest: Equatable {
     let id = UUID()
-    var categories: [String]
+    var categories: [String] = []
     var placeID: String?
+    var focus: GameCoordinate?
 }
 
 @MainActor @Observable
@@ -24,6 +25,14 @@ final class AppStore {
     private(set) var places: [MapPlace] = []
     private(set) var categories: [MapCategory] = []
     private(set) var searchIndex = SearchIndex(documents: [])
+    private var baseDocs: [SearchDocument] = []
+
+    // vice-city.app (richiede chiave personale)
+    private(set) var vcEntries: [ViceCityCollection: [VCEntry]] = [:]
+    private(set) var vcStates: [ViceCityCollection: VCCollectionState] = [:]
+    private(set) var vcMessage: String?
+    private(set) var vcSyncing = false
+    private(set) var hasViceCityKey = false
 
     // Stato
     private(set) var statuses: [String: DatasetStatus] = [:]
@@ -41,29 +50,46 @@ final class AppStore {
 
     private let defaults = UserDefaults.standard
     private let manager: SourceManager
+    private let vcStore: FileVCStateStore
+    private let vcSync: ViceCitySync
+    /// Immagini e tile della mappa: scaricati su richiesta, mai inclusi nell'app.
+    let images: ResourceCache
+    let tiles: TileLoader
+    private static let keyAccount = "vicecity-api-key"
 
     init() {
-        let dir = (FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
-                   ?? FileManager.default.temporaryDirectory).appendingPathComponent("Datasets", isDirectory: true)
-        manager = SourceManager(store: FileDatasetStore(directory: dir))
+        let fm = FileManager.default
+        let support = (fm.urls(for: .applicationSupportDirectory, in: .userDomainMask).first ?? fm.temporaryDirectory)
+        let caches = (fm.urls(for: .cachesDirectory, in: .userDomainMask).first ?? fm.temporaryDirectory)
+        manager = SourceManager(store: FileDatasetStore(directory: support.appendingPathComponent("Datasets", isDirectory: true)))
+        let store = FileVCStateStore(directory: support.appendingPathComponent("ViceCity", isDirectory: true))
+        vcStore = store
+        vcSync = ViceCitySync(store: store)
+        let imageCache = ResourceCache(directory: caches.appendingPathComponent("Images", isDirectory: true))
+        images = imageCache
+        tiles = TileLoader(cache: imageCache)
         showSpoilers = UserDefaults.standard.bool(forKey: "showSpoilers")
         enabledSources = Set(UserDefaults.standard.stringArray(forKey: "enabledSources")
                              ?? SourceCatalog.sources.filter(\.enabledByDefault).map(\.id))
         enabledCategories = Set(UserDefaults.standard.stringArray(forKey: "enabledCategories")
                                 ?? ["safes", "banks", "mod-shops", "barbers", "tattoos", "easter-eggs", "garages"])
         recentSearches = UserDefaults.standard.stringArray(forKey: "recentSearches") ?? []
+        hasViceCityKey = Keychain.get(Self.keyAccount) != nil
     }
 
     // MARK: Caricamento
 
     /// Avvio: prima la cache locale (funziona offline), poi aggiornamento in background.
     func start() async {
+        reloadViceCity()
         await loadAll(force: false, cacheOnly: true)
         await loadAll(force: false, cacheOnly: false)
+        if hasViceCityKey { await syncViceCity() }
     }
 
     func refreshNow() async {
         await loadAll(force: true, cacheOnly: false)
+        if hasViceCityKey { await syncViceCity() }
     }
 
     private func activeDatasets() -> [DatasetDescriptor] {
@@ -101,7 +127,7 @@ final class AppStore {
         if let v = parsed.challenges { challenges = v }
         if let v = parsed.places { places = v }
         if let v = parsed.categories { categories = v }
-        searchIndex = parsed.index ?? searchIndex
+        if let d = parsed.docs { baseDocs = d; await rebuildIndex() }
 
         var changes: [String] = []
         func note<T: Identifiable & Equatable>(_ label: String, _ old: [T], _ new: [T]) where T.ID: Sendable {
@@ -113,6 +139,13 @@ final class AppStore {
         note("Luoghi", oldPlaces, places)
         note("Missioni", oldMissions, missions)
         if !changes.isEmpty { recentChanges = changes }
+    }
+
+    private func rebuildIndex() async {
+        var docs = baseDocs
+        for (c, list) in vcEntries { docs += list.map { SearchDocuments.entry($0, collection: c) } }
+        let all = docs
+        searchIndex = await Task.detached(priority: .userInitiated) { SearchIndex(documents: all) }.value
     }
 
     private static func describe(_ o: LoadResult.Outcome) -> String {
@@ -131,7 +164,7 @@ final class AppStore {
         var vehicles: [Vehicle]?; var weapons: [Weapon]?; var missions: [Mission]?
         var cheats: [Cheat]?; var trophies: [Trophy]?; var challenges: [Challenge]?
         var places: [MapPlace]?; var categories: [MapCategory]?
-        var index: SearchIndex?
+        var docs: [SearchDocument]?
     }
 
     private nonisolated static func parseAll(_ r: [String: LoadResult]) -> Parsed {
@@ -168,15 +201,76 @@ final class AppStore {
         docs += (p.trophies ?? []).map(SearchDocuments.trophy)
         docs += (p.challenges ?? []).map(SearchDocuments.challenge)
         docs += (p.places ?? []).map(SearchDocuments.place)
-        if !docs.isEmpty { p.index = SearchIndex(documents: docs) }
+        if !docs.isEmpty { p.docs = docs }
         return p
+    }
+
+    // MARK: Dettagli su richiesta (scaricati quando si apre la scheda, poi in cache)
+
+    func vehicleDetail(slug: String) async -> VehicleDetail? {
+        guard let ds = GTATownDetails.vehicleDataset(slug: slug), let data = await manager.load(ds).data else { return nil }
+        return try? GTATownDetails.parseVehicle(data)
+    }
+
+    func weaponDetail(slug: String) async -> WeaponDetail? {
+        guard let ds = GTATownDetails.weaponDataset(slug: slug), let data = await manager.load(ds).data else { return nil }
+        return try? GTATownDetails.parseWeapon(data)
+    }
+
+    func landmark(forPlaceID id: String) async -> LandmarkDetail? {
+        guard let lid = GTADB.landmarkID(fromPlaceID: id), let ds = GTADB.landmarkDataset(id: lid),
+              let data = await manager.load(ds).data else { return nil }
+        return (try? GTADB.parseLandmark(data)) ?? nil
+    }
+
+    // MARK: vice-city.app
+
+    var viceCityKeyIsSet: Bool { hasViceCityKey }
+
+    func setViceCityKey(_ key: String?) {
+        let trimmed = key?.trimmingCharacters(in: .whitespacesAndNewlines)
+        Keychain.set(trimmed, for: Self.keyAccount)
+        hasViceCityKey = !(trimmed ?? "").isEmpty
+        vcMessage = hasViceCityKey ? "Chiave salvata nel Keychain." : "Chiave rimossa."
+    }
+
+    func reloadViceCity() {
+        var entries: [ViceCityCollection: [VCEntry]] = [:]
+        var states: [ViceCityCollection: VCCollectionState] = [:]
+        for c in ViceCityCollection.syncOrder {
+            let st = vcStore.load(c)
+            states[c] = st
+            if !st.entries.isEmpty { entries[c] = st.entries }
+        }
+        vcEntries = entries; vcStates = states
+    }
+
+    func syncViceCity() async {
+        guard !vcSyncing, let key = Keychain.get(Self.keyAccount) else { return }
+        vcSyncing = true
+        defer { vcSyncing = false }
+        let report = await vcSync.sync(apiKey: key)
+        reloadViceCity()
+        await rebuildIndex()
+        switch report.stoppedBy {
+        case nil: vcMessage = report.requests == 0 ? "Già aggiornato." : "Sincronizzazione completata (+\(report.newEntries) voci)."
+        case "quota"?: vcMessage = "+\(report.newEntries) voci. Quota giornaliera esaurita: riprende domani."
+        case let other?: vcMessage = "Interrotta: \(other)"
+        }
+    }
+
+    func entries(_ c: ViceCityCollection) -> [VCEntry] { vcEntries[c] ?? [] }
+
+    func entry(collection: String, slug: String) -> VCEntry? {
+        guard let c = ViceCityCollection(rawValue: collection) else { return nil }
+        return entries(c).first { $0.slug == slug }
     }
 
     // MARK: Navigazione incrociata
 
-    func showOnMap(categories slugs: [String] = [], placeID: String? = nil) {
+    func showOnMap(categories slugs: [String] = [], placeID: String? = nil, focus: GameCoordinate? = nil) {
         enabledCategories.formUnion(slugs)
-        mapRequest = MapRequest(categories: slugs, placeID: placeID)
+        mapRequest = MapRequest(categories: slugs, placeID: placeID, focus: focus)
         selectedTab = .map
     }
 
