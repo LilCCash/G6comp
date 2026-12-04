@@ -12,9 +12,10 @@ Sources/ViceCityKit/
   Sources/                 SourceCatalog, SourceManager (JSON), Parsers, OnDemandDetails (GTA Town API, gtadb, WorkshopLinker), ViceCity (client+sync), JSONValue
   Style/                   modelli e parser di abbigliamento, capelli/tatuaggi, parti e build veicolo, indici GTA6Help (HTMLScan = lettura HTML minima)
   Story/                   guide, soldi, perdibili, rapine, casseforti, luoghi GTA Town (StoryParsers)
+  Localization/            Italian.swift: etichette italiane
   Normalize/               TextNormalizer, PlaceDeduper (+ChangeSet)
   Search/                  SearchIndex (prefisso, sinonimi IT→EN, typo), SearchDocuments
-Tests/ViceCityKitTests/    58 test, Fixtures/ = estratti reali minimi delle fonti
+Tests/ViceCityKitTests/    60 test, Fixtures/ = estratti reali minimi delle fonti
 App/Sources/
   Theme/                   palette Vice City, pannelli, StatBar, AttributionLink, CachedImage
   Map/TileLoader           tile in memoria (tetto 160) da ResourceCache
@@ -35,6 +36,7 @@ App/Sources/
 - **GTA Town mappa disattivata di default** (licenza non chiara per app). GTA6Help come base mappa (riuso esplicito con credito).
 - **Pagine HTML pubbliche** (GTA6Help, GTA Town) lette solo dal `SourceManager` con `Accept: text/html`, intervallo minimo 3–7 giorni ("Aggiorna ora" non le forza), parser lossy con fixture reali. Nessuna chiave.
 - **vice-city.app** (facoltativa): sync incrementale a piccoli passi (5 req/g col piano gratuito), stato per collezione su file; senza chiave resta inattiva.
+- **Mappa**: marker con glifo SF per categoria (`Glyphs.swift`), cluster più larghi a zoom basso, nomi solo da zoom alto, filtri rapidi per gruppo, ricerca sulla mappa, accensione di un gruppo senza categorie rumorose.
 - **Spoiler**: flag fonte + note sensibili coperte; toggle globale in Database.
 - **SwiftData** solo per preferiti/completati/posseduti/note; chiave `"<tipo>:<id>"`. CloudKit non attivato (richiede account/capability).
 - **Font**: system rounded heavy italic (nessun font con licenza da gestire). Liquid Glass limitato a `.ultraThinMaterial` (tab bar, controlli mappa).

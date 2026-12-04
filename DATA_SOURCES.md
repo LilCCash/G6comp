@@ -58,6 +58,12 @@ Non è più necessaria: l'app è completa senza chiave. Con la chiave personale 
 | gta6map.com | dominio parcheggiato/in vendita |
 Nella schermata Fonti hanno un pulsante per aprire il sito.
 
+## Foto e lingua
+- **Veicoli**: foto dedicate `gtatown.com/img/pc/vehicles/<slug>-294|588.webp` (circa 2 su 3). Per gli altri la scheda condivisa (`/og/vehicle/…`) è un'immagine generica di un altro mezzo: **non si usa**, resta il riquadro con il simbolo del tipo.
+- **Abbigliamento**: foto dei giocatori `gta6help.com/images/clothing/<capo>-<colore>.webp` solo per i capi che le hanno (385 su 1.467, con colore e autore); gli altri mostrano un'anteprima con simbolo e colore del capo. Le schede `/og/clothing/…` sono banner con testo e non si usano.
+- **Acconciature e tatuaggi**: le fonti pubbliche non hanno foto; anteprima con simbolo e colori.
+- **Italiano**: etichette strutturate (categorie e gruppi mappa, classi veicolo/arma, capitoli, zone del corpo, gradi, compensi) tradotte in `Localization/Italian.swift`; i nomi propri restano quelli del gioco. I testi lunghi (sintesi, effetti, guide, note) sono in inglese alla fonte e si traducono su richiesta con la traduzione di sistema di iOS 17.4+ (pulsante "Traduci in italiano", nessun servizio esterno).
+
 ## Lacune dichiarate
 - Parti veicolo: il catalogo "Parts and prices" esiste per i veicoli modificabili che GTA Town elenca; per gli altri la scheda non ha parti e l'app lo dice. Cerchi/colori non hanno un catalogo a parte: compaiono nelle build dei giocatori.
 - Trucco/cosmetici non elencati nelle fonti (solo acconciature, barba, colori, tatuaggi, capi).
