@@ -76,6 +76,36 @@ jobs:
           name: app-compile-log
           path: build/xcodebuild.log
 
+  # Livello 4: test UI su Simulator (navigazione base; non richiedono rete).
+  ui-tests:
+    needs: app-compile
+    runs-on: macos-15
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+      - name: Installa XcodeGen
+        run: brew install xcodegen
+      - name: Genera il progetto
+        run: xcodegen generate
+      - name: Test UI
+        run: |
+          set -o pipefail
+          mkdir -p build
+          UDID=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print(next(x['udid'] for k in sorted(d, reverse=True) if 'iOS' in k for x in d[k] if 'iPhone' in x['name']))")
+          xcodebuild test \
+            -project ViceCityCompanion.xcodeproj -scheme ViceCityCompanion \
+            -destination "platform=iOS Simulator,id=$UDID" \
+            -derivedDataPath build/dd CODE_SIGNING_ALLOWED=NO 2>&1 | tee build/uitests.log
+      - name: Log in caso di errore
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ui-tests-log
+          path: build/uitests.log
+
   # Solo su richiesta: gli endpoint pubblici rispondono ancora con lo schema atteso.
   live-sources:
     if: github.event_name == 'workflow_dispatch' && inputs.live
