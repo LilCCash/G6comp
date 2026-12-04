@@ -12,7 +12,6 @@ struct RootView: View {
             GarageView().tabItem { Label("Garage", systemImage: "car.fill") }.tag(AppTab.garage)
             CharactersView().tabItem { Label("Personaggi", systemImage: "person.2.fill") }.tag(AppTab.characters)
             ExploreView().tabItem { Label("Esplora", systemImage: "sparkles") }.tag(AppTab.explore)
-            DatabaseView().tabItem { Label("Database", systemImage: "cylinder.split.1x2.fill") }.tag(AppTab.database)
         }
         .toolbarBackground(.ultraThinMaterial, for: .tabBar)
         .toolbarBackground(.visible, for: .tabBar)

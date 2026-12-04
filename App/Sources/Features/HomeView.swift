@@ -6,6 +6,7 @@ struct HomeView: View {
     @Environment(AppStore.self) private var store
     @Query private var progress: [ProgressEntry]
     @State private var showSearch = false
+    @State private var showDatabase = false
     @State private var path: [Route] = []
 
     private var favorites: [ProgressEntry] { progress.filter(\.favorite).sorted { $0.updatedAt > $1.updatedAt } }
@@ -91,6 +92,13 @@ struct HomeView: View {
             }
             .navigationBarTitleDisplayMode(.inline)
             .globalSearchToolbar($showSearch)
+            .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button { showDatabase = true } label: { Image(systemName: "cylinder.split.1x2") }
+                        .accessibilityLabel("Database e fonti")
+                }
+            }
+            .sheet(isPresented: $showDatabase) { DatabaseView() }
             .routeDestinations()
             .refreshable { await store.refreshNow() }
             .vcScreen()

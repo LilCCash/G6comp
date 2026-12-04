@@ -3,7 +3,7 @@ import Observation
 import SwiftUI
 import ViceCityKit
 
-enum AppTab: Hashable { case home, map, garage, characters, explore, database }
+enum AppTab: Hashable { case home, map, garage, characters, explore }
 
 /// Richiesta di mostrare qualcosa sulla mappa (collega schede, negozi e categorie alla mappa).
 struct MapRequest: Equatable {

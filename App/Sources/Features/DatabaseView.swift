@@ -3,6 +3,7 @@ import ViceCityKit
 
 struct DatabaseView: View {
     @Environment(AppStore.self) private var store
+    @Environment(\.dismiss) private var dismiss
     @State private var showSearch = false
     @State private var path: [Route] = []
 
@@ -28,6 +29,7 @@ struct DatabaseView: View {
             }
             .navigationTitle("Database")
             .globalSearchToolbar($showSearch)
+            .toolbar { ToolbarItem(placement: .topBarLeading) { Button("Chiudi") { dismiss() } } }
             .routeDestinations()
             .vcScreen()
         }
