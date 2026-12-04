@@ -5,11 +5,7 @@ Aggiornato: 2026-12-04 · Branch: `claude/sweet-lovelace-gf2qdv`
 ## Completato e verificato
 - Fonti reali verificate (`DATA_SOURCES.md`): GTA Town (8 JSON + API v1), GTA6Help (places/categories), gtadb (tile mappa via staticmap, landmark), vice-city.app (API con chiave personale).
 - `ViceCityKit` su Linux (Swift 6.0.3): coordinate, tile, parser lossy, `PlaceDeduper`+`ChangeSet`, `SearchIndex`, `SourceManager`, `ResourceCache`, dettagli on-demand, client/sync vice-city. **52/52 test passati** (parser su fixture reali di pagine HTML; 2 test di carico: 10.000 luoghi dedup 0,14 s, indice 15.000 documenti 0,84 s). I parser, provati sulle pagine reali complete, restituiscono esattamente i conteggi dei siti: 1.467 capi (896 Jason / 956 Lucia), 726 tatuaggi, 220 acconciature, 86 parti su Vitello, 166 build, 26 segreti.
-- CI `tests.yml`: `kit` e `app-compile` (xcodebuild Simulator) **verdi** sul commit `9e6bee8`.
-
-## Scritto, verifica in corso
-- Test UI (`App/UITests`, 3 test: tab, campo chiave in Fonti, ricerca) e job `ui-tests`: mai eseguiti finché non gira la CI.
-- Icona app (`App/Resources/Assets.xcassets`, 1024 px generata, nessun asset di terzi).
+- CI `tests.yml` **tutta verde** sul commit `013e401`: `kit` (52 test), `app-compile` (xcodebuild Simulator) e `ui-tests` (3 test XCUITest su Simulator: 5 schede, Database > Fonti con campo chiave, ricerca globale). Il test UI ha trovato un difetto reale (6 schede = "Altro" nascosto): ora 5 schede, Database nella Home.
 
 ## Aggiunto in questo giro (senza chiavi)
 - Personalizzazioni veicolo: parti e prezzi per categoria + officina specialista sulla mappa (GTA Town, su richiesta) e 166 build di giocatori con vernice/cerchi/parti.
@@ -17,7 +13,7 @@ Aggiornato: 2026-12-04 · Branch: `claude/sweet-lovelace-gf2qdv`
 - Easter egg/soldi/proprietà: indici GTA6Help con stato dichiarato (Confirmed/Reported) e link all'originale.
 - vice-city.app resta facoltativa; l'app è completa senza chiave.
 - Icona nuova (tramonto, sole a strisce, palme, "VC" neon).
-- Non ancora verificato: l'UI nuova compila solo se la CI lo conferma (vedi sotto).
+- L'UI nuova compila (CI). Non è stata guardata a schermo né provata con dati reali sul dispositivo.
 
 ## Funzioni
 Mappa con base gtadb (tile on-demand in cache), livelli/filtri/cluster/schede, preferiti/completati/note (SwiftData), garage con vicolo veicolo→officina→mappa, personaggi, esplora (easter egg, loot, collezionabili, acrobazie, attività), database (armi, missioni, trucchi, trofei, sfide), ricerca globale IT/EN, offline da cache, fonti con aggiornamento differenziale, chiave vice-city nel Keychain, spoiler nascosti di default.

@@ -23,7 +23,7 @@ Toolchain: `https://download.swift.org/swift-6.0.3-release/ubuntu2404/swift-6.0.
 
 ## Stato verifiche (2026-12-04)
 - `swift test` su Linux (Swift 6.0.3): 52/52 passati (parser HTML su fixture reali, test di carico).
-- `tests.yml`: `kit` e `app-compile` verdi (commit `9e6bee8`). Job `ui-tests` (XCUITest su Simulator, 3 test di navigazione) aggiunto: vedere l'esito in Actions.
+- `tests.yml`: `kit` e `app-compile` verdi (commit `9e6bee8`). `ui-tests` (XCUITest, 3 test di navigazione) verde sul commit `013e401`.
 - `build-ipa.yml`: mai eseguito (richiede il file su `main`).
 - Se `app-compile` resta senza step e viene annullato dopo 15 min, il runner macOS non è stato assegnato: rilanciare con `rerun-failed-jobs`.
 
