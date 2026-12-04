@@ -1,0 +1,60 @@
+{
+"source": "gtatown.com",
+"title": "GTA 6 trophies (GTA Town)",
+"url": "https://gtatown.com/creators/data/trophies",
+"licence": {
+"name": "Free with credit",
+"use": "Videos, streams, apps and spreadsheets: free, credit \"Source: gtatown.com\". On a website: free under the GTA Town data licence, with a \"Data: GTA Town\" link to each record's url.",
+"websites": "https://gtatown.com/licence/data"
+},
+"licenceUrl": "https://gtatown.com/licence/data",
+"attribution": "Source: gtatown.com",
+"updated": "2026-12-04",
+"count": 3,
+"fields": [
+"slug",
+"name",
+"description",
+"grade",
+"gamerscore",
+"hidden",
+"missable",
+"spoiler",
+"url"
+],
+"entries": [
+{
+"slug": "vice-got-a-price",
+"name": "Vice Got a Price!",
+"description": "Congratulations! You're a Leonida Legend.",
+"grade": "platinum",
+"gamerscore": 0,
+"hidden": false,
+"missable": false,
+"spoiler": false,
+"url": "https://gtatown.com/track/trophies/vice-got-a-price"
+},
+{
+"slug": "just-like-paradise",
+"name": "Just Like Paradise",
+"description": "Complete Gone Fishing.",
+"grade": "bronze",
+"gamerscore": 5,
+"hidden": true,
+"missable": false,
+"spoiler": false,
+"url": "https://gtatown.com/track/trophies/just-like-paradise"
+},
+{
+"slug": "hidden-1",
+"name": "Hidden trophy 1",
+"description": "Complete Chapter 1.",
+"grade": "bronze",
+"gamerscore": 20,
+"hidden": true,
+"missable": false,
+"spoiler": true,
+"url": "https://gtatown.com/track/trophies/hidden-1"
+}
+]
+}

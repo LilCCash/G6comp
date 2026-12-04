@@ -1,0 +1,72 @@
+{
+"source": "gtatown.com",
+"title": "GTA 6 cheats (GTA Town)",
+"url": "https://gtatown.com/creators/data/cheats",
+"licence": {
+"name": "Free with credit",
+"use": "Videos, streams, apps and spreadsheets: free, credit \"Source: gtatown.com\". On a website: free under the GTA Town data licence, with a \"Data: GTA Town\" link to each record's url.",
+"websites": "https://gtatown.com/licence/data"
+},
+"licenceUrl": "https://gtatown.com/licence/data",
+"attribution": "Source: gtatown.com",
+"updated": "2026-12-04",
+"count": 3,
+"fields": [
+"slug",
+"name",
+"category",
+"effect",
+"inputs",
+"hold",
+"phone_number",
+"platforms",
+"disables_trophies",
+"disables_saving",
+"spoiler",
+"url"
+],
+"entries": [
+{
+"slug": "money-250000",
+"name": "$250,000",
+"category": "player",
+"effect": "Adds $250,000 cash. Lost on reload, since saving is off while cheating.",
+"inputs": "up; right; down; left; up; left; down; right",
+"hold": "l1-lb; r1-rb",
+"phone_number": null,
+"platforms": "ps5; xbox",
+"disables_trophies": true,
+"disables_saving": true,
+"spoiler": false,
+"url": "https://gtatown.com/cheats/money-250000"
+},
+{
+"slug": "drunk",
+"name": "Drunk",
+"category": "player",
+"effect": "Makes you and your partner drunk instantly.",
+"inputs": "up; left; right; up; up; left; right; up; left; right",
+"hold": "l1-lb; r1-rb",
+"phone_number": null,
+"platforms": "ps5; xbox",
+"disables_trophies": true,
+"disables_saving": true,
+"spoiler": false,
+"url": "https://gtatown.com/cheats/drunk"
+},
+{
+"slug": "raise-heat-level",
+"name": "Raise Heat Level",
+"category": "player",
+"effect": "Raises police heat across the map.",
+"inputs": "left; down; right; down; up; down; up",
+"hold": "l1-lb; r1-rb",
+"phone_number": null,
+"platforms": "ps5; xbox",
+"disables_trophies": true,
+"disables_saving": true,
+"spoiler": false,
+"url": "https://gtatown.com/cheats/raise-heat-level"
+}
+]
+}

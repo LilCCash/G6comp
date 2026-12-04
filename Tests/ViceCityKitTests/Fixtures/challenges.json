@@ -1,0 +1,60 @@
+{
+"source": "gtatown.com",
+"title": "GTA 6 challenges (GTA Town)",
+"url": "https://gtatown.com/creators/data/challenges",
+"licence": {
+"name": "Free with credit",
+"use": "Videos, streams, apps and spreadsheets: free, credit \"Source: gtatown.com\". On a website: free under the GTA Town data licence, with a \"Data: GTA Town\" link to each record's url.",
+"websites": "https://gtatown.com/licence/data"
+},
+"licenceUrl": "https://gtatown.com/licence/data",
+"attribution": "Source: gtatown.com",
+"updated": "2026-12-04",
+"count": 3,
+"fields": [
+"slug",
+"name",
+"category",
+"requirement",
+"target",
+"missable",
+"quick_win",
+"spoiler",
+"url"
+],
+"entries": [
+{
+"slug": "speed-kills",
+"name": "Speed Kills",
+"category": "combat",
+"requirement": "Kill 3 enemies within 30 seconds.",
+"target": 3,
+"missable": false,
+"quick_win": true,
+"spoiler": false,
+"url": "https://gtatown.com/challenges/speed-kills"
+},
+{
+"slug": "melee-combat",
+"name": "Melee Combat",
+"category": "combat",
+"requirement": "Kill or knock out 5 enemies in a row with melee weapons, without dying.",
+"target": 5,
+"missable": false,
+"quick_win": true,
+"spoiler": false,
+"url": "https://gtatown.com/challenges/melee-combat"
+},
+{
+"slug": "explosive-combat",
+"name": "Explosive Combat",
+"category": "combat",
+"requirement": "Kill or injure 3 enemies with one explosive.",
+"target": 3,
+"missable": false,
+"quick_win": true,
+"spoiler": false,
+"url": "https://gtatown.com/challenges/explosive-combat"
+}
+]
+}

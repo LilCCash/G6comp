@@ -1,0 +1,96 @@
+name: Tests
+
+on:
+  push:
+    paths:
+      - 'Sources/**'
+      - 'Tests/**'
+      - 'App/**'
+      - 'Package.swift'
+      - 'project.yml'
+      - '.github/workflows/tests.yml'
+  workflow_dispatch:
+    inputs:
+      live:
+        description: 'Verifica anche gli endpoint reali delle fonti (richieste di rete)'
+        type: boolean
+        default: false
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  # Livello 1-2: logica del nucleo (modelli, parsing, dedup, ricerca, coordinate, SourceManager).
+  # Linux in container: molto più economico di un runner macOS.
+  kit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    container: swift:6.0-noble
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: .build
+          key: swift-build-${{ hashFiles('Package.swift') }}-${{ github.sha }}
+          restore-keys: swift-build-${{ hashFiles('Package.swift') }}-
+      - name: Unit test
+        run: swift test 2>&1 | tee test.log
+      - name: Log in caso di errore
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: kit-test-log
+          path: test.log
+
+  # Livello 3: l'app SwiftUI compila per iOS Simulator (stesso codice dell'IPA). Parte solo se il nucleo passa.
+  app-compile:
+    needs: kit
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+      - name: Installa XcodeGen
+        run: brew install xcodegen
+      - name: Genera il progetto
+        run: xcodegen generate
+      - name: Compila (Simulator, senza firma)
+        run: |
+          set -o pipefail
+          mkdir -p build
+          xcodebuild build \
+            -project ViceCityCompanion.xcodeproj -scheme ViceCityCompanion \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build/dd \
+            CODE_SIGNING_ALLOWED=NO 2>&1 | tee build/xcodebuild.log
+      - name: Log in caso di errore
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-compile-log
+          path: build/xcodebuild.log
+
+  # Solo su richiesta: gli endpoint pubblici rispondono ancora con lo schema atteso.
+  live-sources:
+    if: github.event_name == 'workflow_dispatch' && inputs.live
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Verifica endpoint e schemi
+        run: |
+          set -e
+          check() { # url, jq-filter
+            curl -fsS --max-time 60 -A "ViceCityCompanion-CI" "$1" -o /tmp/d.json
+            jq -e "$2" /tmp/d.json > /dev/null && echo "OK  $1"
+          }
+          for n in vehicles weapons missions cheats trophies challenges; do
+            check "https://gtatown.com/creators/data/$n.json" '(.entries|length) > 0 and (.entries[0]|has("slug") and has("name") and has("url"))'
+          done
+          check "https://gta6help.com/map/data/places.json" '(.items|length) > 0 and (.items[0]|has("key") and has("x") and has("y") and has("category"))'
+          check "https://gta6help.com/map/data/categories.json" '(.items|length) > 0 and (.items[0]|has("slug") and has("group"))'

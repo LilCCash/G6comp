@@ -1,0 +1,66 @@
+{
+"source": "gtatown.com",
+"title": "GTA 6 missions (GTA Town)",
+"url": "https://gtatown.com/creators/data/missions",
+"licence": {
+"name": "Free with credit",
+"use": "Videos, streams, apps and spreadsheets: free, credit \"Source: gtatown.com\". On a website: free under the GTA Town data licence, with a \"Data: GTA Town\" link to each record's url.",
+"websites": "https://gtatown.com/licence/data"
+},
+"licenceUrl": "https://gtatown.com/licence/data",
+"attribution": "Source: gtatown.com",
+"updated": "2026-12-03",
+"count": 4,
+"fields": [
+"slug",
+"name",
+"order",
+"chapter",
+"protagonist",
+"spoiler",
+"summary",
+"url"
+],
+"entries": [
+{
+"slug": "prologue",
+"name": "Prologue",
+"order": 1,
+"chapter": "Chapter 1: Just Like Paradise",
+"protagonist": "lucia",
+"spoiler": false,
+"summary": "Lucia's prison counselor session flashes back to the robbery that jailed her; doubles as the controls tutorial.",
+"url": "https://gtatown.com/track/missions/prologue"
+},
+{
+"slug": "gone-fishing",
+"name": "Gone Fishing",
+"order": 2,
+"chapter": "Chapter 1: Just Like Paradise",
+"protagonist": "jason",
+"spoiler": false,
+"summary": "Jason hooks Donnie's dropped drug packages, rescues Donnie from a Kingfishers camp, flies back to Brian's marina.",
+"url": "https://gtatown.com/track/missions/gone-fishing"
+},
+{
+"slug": "gear-up",
+"name": "Gear Up",
+"order": 3,
+"chapter": "Chapter 1: Just Like Paradise",
+"protagonist": "jason",
+"spoiler": false,
+"summary": "Jason visits a gun shop and picks up a long gun for the jobs ahead.",
+"url": "https://gtatown.com/track/missions/gear-up"
+},
+{
+"slug": "just-a-scratch",
+"name": "Just a Scratch",
+"order": 4,
+"chapter": "Chapter 1: Just Like Paradise",
+"protagonist": "jason",
+"spoiler": true,
+"summary": "Jason gets his battered Vapid Ganado pickup repaired, teaching car repair.",
+"url": "https://gtatown.com/track/missions/just-a-scratch"
+}
+]
+}

@@ -1,0 +1,331 @@
+{
+"title": "Every place on the GTA 6 map",
+"description": "Places on the GTA6Help interactive map of Leonida (Grand Theft Auto VI). Positions are game coordinates in metres.",
+"documentation": "https://gta6help.com/map/data/",
+"map": "https://gta6help.com/map/",
+"updated": "2026-11-30",
+"count": 12,
+"coordinates": {
+"system": "Game world metres, the same system as map.gtadb.org",
+"x": "east, positive to the east",
+"y": "north, positive to the north",
+"origin": "(0, 0) is the centre of the 32768 by 32768 metre world grid",
+"note": "Not latitude and longitude. realLat and realLng belong to the real-world place a building is based on."
+},
+"sources": [
+{
+"id": "gtavimap",
+"name": "GTAVIMap by jeanropke",
+"url": "https://jeanropke.github.io/GTAVIMap/",
+"licence": "GTAVIMap terms: \"You may reuse the data collected by GTAVIMap, subject to the rights of the game's owners.\"",
+"licenceUrl": null,
+"attribution": "Location data: GTAVIMap by jeanropke (https://jeanropke.github.io/GTAVIMap/)",
+"covers": "Collectibles, collectible cards, stunts and races, activities, crime, food and drink, shops and services, cars and travel. Names, categories and positions only."
+},
+{
+"id": "gtadb",
+"name": "GTA VI Landmarks Data, map.gtadb.org",
+"url": "https://map.gtadb.org",
+"licence": "CC BY 4.0",
+"licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+"attribution": "GTA VI Landmarks Data (CC BY 4.0), https://map.gtadb.org",
+"covers": "Buildings, the real places they are based on, airports and marinas, police, hospitals and prisons, safehouses and sights."
+},
+{
+"id": "gta6help",
+"name": "GTA6Help clothing store guide",
+"url": "https://gta6help.com/guides/gta-6-clothing-stores/",
+"licence": "Free to reuse with credit to GTA6Help and a link to https://gta6help.com/map/data/",
+"licenceUrl": null,
+"attribution": "Store and car meet positions: GTA6Help (https://gta6help.com/map/data/), stores worked out from PowerPyx's in-game map screenshots, car meets placed from Game Rant's and PowerPyx's descriptions",
+"covers": "Clothing and shoe stores, accurate to about a city block. Car meets, placed by hand from written descriptions, so approximate."
+}
+],
+"fields": [
+{
+"name": "key",
+"description": "Stable id of the place. The same key opens it on the map: /map/?place=<key>."
+},
+{
+"name": "name",
+"description": "Name as the source gives it. Many collectibles share a generic name, such as Safe."
+},
+{
+"name": "category",
+"description": "Category slug, as in /map/data/<category>.json."
+},
+{
+"name": "categoryName",
+"description": "Category name as shown on the map."
+},
+{
+"name": "group",
+"description": "Group of categories in the map sidebar."
+},
+{
+"name": "x",
+"description": "Game metres east of the world origin. Integer."
+},
+{
+"name": "y",
+"description": "Game metres north of the world origin. Integer."
+},
+{
+"name": "area",
+"description": "District or area as the source names it (gtadb.org, our store guide). Null when the source has none."
+},
+{
+"name": "near",
+"description": "District of the closest gtadb.org building within 400 m, worked out by us. A pointer, not an official boundary. Null when nothing is that close."
+},
+{
+"name": "note",
+"description": "Short note from the source, such as the code of a safe. Null when there is none."
+},
+{
+"name": "realPlace",
+"description": "The real-world place a building is based on, from gtadb.org. Null for everything else."
+},
+{
+"name": "realLat",
+"description": "Latitude of that real-world place (WGS 84). Not a position in the game."
+},
+{
+"name": "realLng",
+"description": "Longitude of that real-world place (WGS 84). Not a position in the game."
+},
+{
+"name": "mapUrl",
+"description": "Opens the interactive map with this place selected."
+},
+{
+"name": "pageUrl",
+"description": "The row for this place on its category page, or null when the category has no page."
+},
+{
+"name": "source",
+"description": "Where the place comes from: gtavimap, gtadb or gta6help. See sources."
+}
+],
+"items": [
+{
+"key": "gtadb:L62",
+"name": "Colette French Bakery",
+"category": "landmark-real",
+"categoryName": "Real-life places",
+"group": "Landmarks",
+"x": 1735,
+"y": 413,
+"area": "Ocean Beach, Vice Beach",
+"near": null,
+"note": null,
+"realPlace": "1043 Washington Ave, Miami Beach, FL 33139, USA",
+"realLat": 25.78137,
+"realLng": -80.13241,
+"mapUrl": "https://gta6help.com/map/?place=gtadb%3AL62",
+"pageUrl": null,
+"source": "gtadb"
+},
+{
+"key": "gtadb:L195",
+"name": "Lou's Restaurant",
+"category": "landmark-real",
+"categoryName": "Real-life places",
+"group": "Landmarks",
+"x": -1312,
+"y": 919,
+"area": "Rockridge, Vice City",
+"near": null,
+"note": null,
+"realPlace": "Palace Cafe & Dairy, 1300 NW 7th St, Miami, FL 33125, USA",
+"realLat": 25.77997,
+"realLng": -80.21668,
+"mapUrl": "https://gta6help.com/map/?place=gtadb%3AL195",
+"pageUrl": null,
+"source": "gtadb"
+},
+{
+"key": "gtadb:L259",
+"name": "Te Invito",
+"category": "landmark-real",
+"categoryName": "Real-life places",
+"group": "Landmarks",
+"x": -2569,
+"y": -3532,
+"area": "Hamlet",
+"near": null,
+"note": null,
+"realPlace": "1 S Krome Ave, Homestead, FL 33030, USA",
+"realLat": 25.46956,
+"realLng": -80.47719,
+"mapUrl": "https://gta6help.com/map/?place=gtadb%3AL259",
+"pageUrl": null,
+"source": "gtadb"
+},
+{
+"key": "gtadb:L294",
+"name": "Mason's Seafood Restaurant",
+"category": "landmark-real",
+"categoryName": "Real-life places",
+"group": "Landmarks",
+"x": -6560,
+"y": 3160,
+"area": "Port Gellhorn",
+"near": null,
+"note": null,
+"realPlace": "Rodeo's, 5904 E Hwy 98, Panama City, FL 32404, USA",
+"realLat": 30.11864,
+"realLng": -85.59623,
+"mapUrl": "https://gta6help.com/map/?place=gtadb%3AL294",
+"pageUrl": null,
+"source": "gtadb"
+},
+{
+"key": "gtadb:L295",
+"name": "Red Raccoon Diner",
+"category": "landmark-real",
+"categoryName": "Real-life places",
+"group": "Landmarks",
+"x": -6477,
+"y": 3139,
+"area": "Port Gellhorn",
+"near": null,
+"note": null,
+"realPlace": "Red Bird Café, 3200 E Hwy 98, Panama City, FL 32401, USA",
+"realLat": 30.15447,
+"realLng": -85.61893,
+"mapUrl": "https://gta6help.com/map/?place=gtadb%3AL295",
+"pageUrl": null,
+"source": "gtadb"
+},
+{
+"key": "gtadb:L306",
+"name": "Taco Bomb",
+"category": "landmark-real",
+"categoryName": "Real-life places",
+"group": "Landmarks",
+"x": -5251,
+"y": 3522,
+"area": "Historic Route 628, Kelly County",
+"near": null,
+"note": null,
+"realPlace": "1620 S 6th St, Macclenny, FL 32063, USA",
+"realLat": 30.25663,
+"realLng": -82.12348,
+"mapUrl": "https://gta6help.com/map/?place=gtadb%3AL306",
+"pageUrl": null,
+"source": "gtadb"
+},
+{
+"key": "gtadb:L310",
+"name": "Hank's Waffles",
+"category": "landmark-real",
+"categoryName": "Real-life places",
+"group": "Landmarks",
+"x": -6187,
+"y": 4526,
+"area": "Port Gellhorn",
+"near": null,
+"note": null,
+"realPlace": "536 Richard Jackson Blvd, Panama City Beach, FL 32407, USA",
+"realLat": 30.18588,
+"realLng": -85.81839,
+"mapUrl": "https://gta6help.com/map/?place=gtadb%3AL310",
+"pageUrl": null,
+"source": "gtadb"
+},
+{
+"key": "gtadb:L357",
+"name": "Mexican Restaurant",
+"category": "landmark-real",
+"categoryName": "Real-life places",
+"group": "Landmarks",
+"x": -2558,
+"y": -3460,
+"area": "Hamlet",
+"near": null,
+"note": null,
+"realPlace": "27 N Krome Ave, Homestead, FL 33030, USA",
+"realLat": 25.47047,
+"realLng": -80.4771,
+"mapUrl": "https://gta6help.com/map/?place=gtadb%3AL357",
+"pageUrl": null,
+"source": "gtadb"
+},
+{
+"key": "game:dup-gtadb:L62",
+"name": "Colette French Bakery",
+"category": "landmark-real",
+"categoryName": "Real-life places",
+"group": "Landmarks",
+"x": 1738,
+"y": 415,
+"area": "Ocean Beach, Vice Beach",
+"near": null,
+"note": null,
+"realPlace": "1043 Washington Ave, Miami Beach, FL 33139, USA",
+"realLat": 25.78137,
+"realLng": -80.13241,
+"mapUrl": "https://gta6help.com/map/?place=gtadb%3AL62",
+"pageUrl": null,
+"source": "gtavimap"
+},
+{
+"key": "gtadb:neighbour",
+"name": "Lou's Restaurant",
+"category": "landmark-real",
+"categoryName": "Real-life places",
+"group": "Landmarks",
+"x": -1310,
+"y": 919,
+"area": "Rockridge, Vice City",
+"near": null,
+"note": null,
+"realPlace": "Palace Cafe & Dairy, 1300 NW 7th St, Miami, FL 33125, USA",
+"realLat": 25.77997,
+"realLng": -80.21668,
+"mapUrl": "https://gta6help.com/map/?place=gtadb%3AL195",
+"pageUrl": null,
+"source": "gtadb"
+},
+{
+"key": "casual-street:Slinger, Southside",
+"name": "Slinger",
+"category": "casual-street",
+"categoryName": "Casual & Street stores",
+"group": "Clothing and shoe stores",
+"x": -1759,
+"y": -2402,
+"area": "Southside, Vice-Dale County",
+"near": "Southside, Vice City",
+"note": null,
+"realPlace": null,
+"realLat": null,
+"realLng": null,
+"mapUrl": "https://gta6help.com/map/?place=casual-street%3ASlinger%2C%20Southside",
+"pageUrl": null,
+"source": "gta6help"
+},
+{
+"key": "casual-street:Slinger, Peacock Bay",
+"name": "Slinger",
+"category": "casual-street",
+"categoryName": "Casual & Street stores",
+"group": "Clothing and shoe stores",
+"x": -1398,
+"y": -1578,
+"area": "Peacock Bay, Vice-Dale County",
+"near": "Southside, Vice City",
+"note": null,
+"realPlace": null,
+"realLat": null,
+"realLng": null,
+"mapUrl": "https://gta6help.com/map/?place=casual-street%3ASlinger%2C%20Peacock%20Bay",
+"pageUrl": null,
+"source": "gta6help"
+},
+{
+"key": "broken"
+}
+]
+}
