@@ -11,15 +11,16 @@ Sources/ViceCityKit/
   Model/                   Catalog (Vehicle, Weapon, Mission, Cheat, Trophy, Challenge), MapModels, Provenance/Trust
   Sources/                 SourceCatalog, SourceManager (JSON), Parsers, OnDemandDetails (GTA Town API, gtadb, WorkshopLinker), ViceCity (client+sync), JSONValue
   Style/                   modelli e parser di abbigliamento, capelli/tatuaggi, parti e build veicolo, indici GTA6Help (HTMLScan = lettura HTML minima)
+  Story/                   guide, soldi, perdibili, rapine, casseforti, luoghi GTA Town (StoryParsers)
   Normalize/               TextNormalizer, PlaceDeduper (+ChangeSet)
   Search/                  SearchIndex (prefisso, sinonimi IT→EN, typo), SearchDocuments
-Tests/ViceCityKitTests/    52 test, Fixtures/ = estratti reali minimi delle fonti
+Tests/ViceCityKitTests/    58 test, Fixtures/ = estratti reali minimi delle fonti
 App/Sources/
   Theme/                   palette Vice City, pannelli, StatBar, AttributionLink, CachedImage
   Map/TileLoader           tile in memoria (tetto 160) da ResourceCache
   Data/AppStore            stato app: carica da cache poi rete, parsing fuori dal main actor, indice ricerca
   Data/Progress            ProgressEntry (SwiftData) + ProgressControls
-  Features/                Root(tab+Route), Home, Map, Garage, Characters, Explore, Database(+Fonti, chiave vice-city), GlobalSearch, Details, VCViews, StyleViews (capi, capelli, tatuaggi, parti, build), HubViews (segreti/soldi/proprietà)
+  Features/                Root(tab+Route), Home, Map, Garage, Characters, Explore, Database(+Fonti, chiave vice-city), GlobalSearch, Details, VCViews, StyleViews (capi, capelli, tatuaggi, parti, build), HubViews (segreti/soldi/proprietà), StoryViews (capitoli, soldi, rapine, casseforti)
 ```
 
 ## Flusso dati

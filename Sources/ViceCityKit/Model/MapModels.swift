@@ -8,6 +8,10 @@ public struct MapCategory: Identifiable, Hashable, Codable, Sendable {
     public var sourceID: String
 
     public var id: String { slug }
+
+    public init(slug: String, name: String, group: String, count: Int, sourceID: String) {
+        self.slug = slug; self.name = name; self.group = group; self.count = count; self.sourceID = sourceID
+    }
 }
 
 public struct MapPlace: Identifiable, Hashable, Codable, Sendable {
@@ -22,6 +26,12 @@ public struct MapPlace: Identifiable, Hashable, Codable, Sendable {
     public var trust: Trust
     /// Tutte le fonti che concordano su questo luogo (dopo la deduplicazione).
     public var provenance: [Provenance]
+
+    public init(id: String, name: String, categorySlug: String, categoryName: String, group: String, coordinate: GameCoordinate,
+                area: String? = nil, note: String? = nil, trust: Trust, provenance: [Provenance]) {
+        self.id = id; self.name = name; self.categorySlug = categorySlug; self.categoryName = categoryName; self.group = group
+        self.coordinate = coordinate; self.area = area; self.note = note; self.trust = trust; self.provenance = provenance
+    }
 }
 
 extension MapPlace {

@@ -54,12 +54,12 @@ public enum SourceCatalog {
             categories: ["Abbigliamento Jason/Lucia", "Segreti", "Soldi"], enabledByDefault: true,
             notes: "Nessuna chiave. /clothing/ (1.467 capi) e gli indici /secrets/, /money/, /properties/: titolo, stato dichiarato e sintesi, poi link all'articolo. Spegnibile qui."),
         SourceDescriptor(
-            id: "gtatown-style", name: "GTA Town (Hair & beauty, parti veicolo, build)", homepage: "https://gtatown.com/appearance/hairstyles",
+            id: "gtatown-style", name: "GTA Town (pagine: stile, garage, rapine, soldi)", homepage: "https://gtatown.com/appearance/hairstyles",
             access: .publicJSON,
             licence: "Pagine pubbliche consentite da robots.txt. La licenza dati di GTA Town elenca veicoli, armi, missioni, trofei, trucchi, sfide: queste pagine non vi sono comprese, quindi si leggono su richiesta, per uso personale, con credito \"Source: gtatown.com\" e link; le build sono di giocatori (credito all'autore).",
             attribution: GTATown.attribution,
-            categories: ["Capelli", "Tatuaggi", "Parti veicolo", "Build"], enabledByDefault: true,
-            notes: "Nessuna chiave. Hair/tattoo: 1 richiesta ogni 7 giorni. Parti: 1 pagina per veicolo aperto, in cache 7 giorni."),
+            categories: ["Capelli", "Tatuaggi", "Parti veicolo", "Build", "Rapine", "Casseforti", "Soldi", "Missabili"], enabledByDefault: true,
+            notes: "Nessuna chiave. Hair/tattoo: 1 richiesta ogni 7 giorni; rapine, casseforti, soldi, missabili: 1 pagina ciascuna ogni 3 giorni; parti: 1 pagina per veicolo aperto; guide e posizioni dall'API ufficiale su richiesta."),
         SourceDescriptor(
             id: "gtatown-map", name: "GTA Town (mappa community)", homepage: "https://gtatown.com/creators/data",
             access: .publicJSON,
@@ -130,6 +130,7 @@ public enum SourceCatalog {
         DatasetDescriptor(id: "gtatown.tattoos", sourceID: "gtatown-style", url: GTATownBeauty.tattooURL,
                           minRefreshInterval: 7 * day, accept: "text/html"),
         GTATownGarage.buildsIndex,
+        GTATownStory.moneyDataset, GTATownStory.missablesDataset, GTATownStory.robberiesDataset, GTATownStory.safeCodesDataset,
         GTA6HelpHub.dataset(section: "secrets")!, GTA6HelpHub.dataset(section: "money")!, GTA6HelpHub.dataset(section: "properties")!,
         DatasetDescriptor(id: "gta6help.places", sourceID: "gta6help-map",
                           url: URL(string: "https://gta6help.com/map/data/places.json")!, minRefreshInterval: day),

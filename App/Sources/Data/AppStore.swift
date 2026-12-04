@@ -28,6 +28,13 @@ final class AppStore {
     private(set) var beauty: [BeautyItem] = []
     private(set) var builds: [BuildSummary] = []
     private(set) var hub: [String: [HubArticle]] = [:]
+    private(set) var money: [MoneyMethod] = []
+    private(set) var missables: [Missable] = []
+    private(set) var robberies: RobberyIndex?
+    private(set) var safeCodes: [SafeCode] = []
+    private(set) var pinning = false
+    private var pinned: [MapPlace] = []
+    private var pinnedCategories: [MapCategory] = []
     private(set) var searchIndex = SearchIndex(documents: [])
     private var baseDocs: [SearchDocument] = []
 
@@ -138,12 +145,16 @@ final class AppStore {
         if let v = parsed.cheats { cheats = v }
         if let v = parsed.trophies { trophies = v }
         if let v = parsed.challenges { challenges = v }
-        if let v = parsed.places { places = v }
-        if let v = parsed.categories { categories = v }
+        if let v = parsed.places { places = v + pinned }
+        if let v = parsed.categories { categories = v + pinnedCategories.filter { c in !v.contains { $0.slug == c.slug } } }
         if let v = parsed.clothing { clothing = v }
         if let v = parsed.beauty { beauty = v }
         if let v = parsed.builds { builds = v }
         for (k, v) in parsed.hub { hub[k] = v }
+        if let v = parsed.money { money = v }
+        if let v = parsed.missables { missables = v }
+        if let v = parsed.robberies { robberies = v }
+        if let v = parsed.safeCodes { safeCodes = v }
         if let d = parsed.docs { baseDocs = d; await rebuildIndex() }
 
         var changes: [String] = []
@@ -183,6 +194,7 @@ final class AppStore {
         var places: [MapPlace]?; var categories: [MapCategory]?
         var clothing: [ClothingItem]?; var beauty: [BeautyItem]?; var builds: [BuildSummary]?
         var hub: [String: [HubArticle]] = [:]
+        var money: [MoneyMethod]?; var missables: [Missable]?; var robberies: RobberyIndex?; var safeCodes: [SafeCode]?
         var docs: [SearchDocument]?
     }
 
@@ -209,6 +221,10 @@ final class AppStore {
         if anyBeauty { p.beauty = beautyAll }
         p.builds = r[GTATownGarage.buildsIndex.id]?.data.flatMap { try? GTATownGarage.parseBuilds(html: $0).items }
 
+        p.money = r[GTATownStory.moneyDataset.id]?.data.flatMap { try? GTATownStory.parseMoney(html: $0).items }
+        p.missables = r[GTATownStory.missablesDataset.id]?.data.flatMap { try? GTATownStory.parseMissables(html: $0).items }
+        p.robberies = r[GTATownStory.robberiesDataset.id]?.data.flatMap { try? GTATownStory.parseRobberies(html: $0) }
+        p.safeCodes = r[GTATownStory.safeCodesDataset.id]?.data.flatMap { try? GTATownStory.parseSafeCodes(html: $0).items }
         for sec in GTA6HelpHub.sections {
             if let d = r["gta6help.hub.\(sec)"]?.data, let items = try? GTA6HelpHub.parse(html: d, section: sec).items { p.hub[sec] = items }
         }
@@ -236,6 +252,8 @@ final class AppStore {
         docs += (p.clothing ?? []).map(SearchDocuments.clothing)
         docs += (p.beauty ?? []).map(SearchDocuments.beauty)
         docs += p.hub.values.flatMap { $0 }.map(SearchDocuments.article)
+        docs += (p.money ?? []).map(SearchDocuments.money)
+        docs += (p.safeCodes ?? []).map(SearchDocuments.safe)
         if !docs.isEmpty { p.docs = docs }
         return p
     }
@@ -263,6 +281,57 @@ final class AppStore {
         guard enabledSources.contains("gtatown-style"), let ds = GTATownGarage.buildDataset(id: id),
               let data = await manager.load(ds).data else { return nil }
         return try? GTATownGarage.parseBuildDetail(html: data)
+    }
+
+    /// Guide dell'API ufficiale GTA Town (capitoli, rapine, soldi), in cache 7 giorni.
+    func guide(topic: String) async -> GuideDoc? {
+        guard enabledSources.contains("gtatown-style"), let ds = GTATownStory.guideDataset(topic: topic),
+              let data = await manager.load(ds).data else { return nil }
+        return try? GTATownStory.parseGuide(data)
+    }
+
+    /// Posizione di un luogo GTA Town (API ufficiale, cache 30 giorni).
+    func townLocation(slug: String) async -> TownLocation? {
+        guard let ds = GTATownStory.locationDataset(slug: slug), let data = await manager.load(ds).data else { return nil }
+        return try? GTATownStory.parseLocation(data)
+    }
+
+    /// Risolve la posizione, la aggiunge ai luoghi della mappa (categoria propria) e restituisce l'id del luogo.
+    @discardableResult
+    func pinTownPlace(slug: String, name: String, category: MapCategory, note: String? = nil) async -> String? {
+        guard let loc = await townLocation(slug: slug) else { return nil }
+        let id = "gtatown-loc:\(slug)"
+        if !places.contains(where: { $0.id == id }) {
+            let place = MapPlace(
+                id: id, name: name, categorySlug: category.slug, categoryName: category.name, group: category.group,
+                coordinate: loc.coordinate, area: loc.area, note: note, trust: .community,
+                provenance: [Provenance(sourceID: GTATown.sourceID, url: "https://gtatown.com/locations/\(slug)", attribution: GTATown.attribution)])
+            pinned.append(place); places.append(place)
+        }
+        if !categories.contains(where: { $0.slug == category.slug }) { categories.append(category); pinnedCategories.append(category) }
+        enabledCategories.insert(category.slug)
+        return id
+    }
+
+    /// Mostra sulla mappa un luogo GTA Town (la prima volta serve la rete, poi è in cache).
+    func showTownPlace(slug: String, name: String, category: MapCategory, note: String? = nil) async -> Bool {
+        guard let id = await pinTownPlace(slug: slug, name: name, category: category, note: note) else { return false }
+        showOnMap(placeID: id)
+        return true
+    }
+
+    /// Risolve e mostra insieme tutti i luoghi indicati (a gruppi, per non sovraccaricare la rete).
+    func showAllTownPlaces(_ items: [(slug: String, name: String, note: String?)], category: MapCategory) async -> Int {
+        pinning = true; defer { pinning = false }
+        var done = 0
+        for batch in stride(from: 0, to: items.count, by: 6).map({ Array(items[$0..<min($0 + 6, items.count)]) }) {
+            await withTaskGroup(of: Bool.self) { g in
+                for i in batch { g.addTask { await self.pinTownPlace(slug: i.slug, name: i.name, category: category, note: i.note) != nil } }
+                for await ok in g where ok { done += 1 }
+            }
+        }
+        if done > 0 { showOnMap(categories: [category.slug]) }
+        return done
     }
 
     func landmark(forPlaceID id: String) async -> LandmarkDetail? {

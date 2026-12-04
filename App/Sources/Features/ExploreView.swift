@@ -19,6 +19,14 @@ struct ExploreView: View {
     var body: some View {
         NavigationStack(path: $path) {
             List {
+                Section {
+                    NavigationLink(value: Route.chapters) { Label("Capitoli e perdibili", systemImage: "exclamationmark.triangle") }
+                    NavigationLink(value: Route.money) { Label("Fare soldi", systemImage: "dollarsign.circle") }
+                    NavigationLink(value: Route.robberies) { Label("Rapine", systemImage: "banknote") }
+                    NavigationLink(value: Route.safes) { Label("Casseforti e codici", systemImage: "lock.rectangle") }
+                } header: {
+                    Label("Soldi, rapine e storia", systemImage: "dollarsign.arrow.circlepath").font(.vcTitle(14)).foregroundStyle(VC.sunset)
+                }
                 ForEach(sections) { s in
                     Section {
                         ForEach(store.categories.filter { s.slugs.contains($0.slug) }) { c in

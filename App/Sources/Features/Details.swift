@@ -222,7 +222,7 @@ struct PlaceDetailView: View {
     @State private var landmark: LandmarkDetail?
 
     /// Le note di casseforti ed easter egg possono contenere codici o soluzioni: coperte per default.
-    private var noteIsSpoiler: Bool { ["safes", "easter-eggs", "illegal-operations", "criminal-compounds"].contains(place.categorySlug) }
+    private var noteIsSpoiler: Bool { ["safes", "easter-eggs", "illegal-operations", "criminal-compounds", "gtatown-safe-codes"].contains(place.categorySlug) }
 
     var body: some View {
         ScrollView {

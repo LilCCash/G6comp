@@ -62,4 +62,13 @@ public enum SearchDocuments {
         SearchDocument(id: "article:" + a.id, kind: .article, title: a.title,
                        subtitle: [a.section.capitalized, a.statusTitle].joined(separator: " · "), keywords: a.summary ?? "")
     }
+
+    public static func money(_ m: MoneyMethod) -> SearchDocument {
+        SearchDocument(id: "money:" + m.id, kind: .money, title: m.name, subtitle: [m.pay, m.chapter].joined(separator: " · "), keywords: m.detail)
+    }
+
+    /// Il codice NON entra nell'indice: resta coperto finché l'utente non lo mostra.
+    public static func safe(_ s: SafeCode) -> SearchDocument {
+        SearchDocument(id: "safe:" + s.id, kind: .safe, title: s.name, subtitle: ["Cassaforte", s.area].filter { !$0.isEmpty }.joined(separator: " · "), keywords: s.county)
+    }
 }

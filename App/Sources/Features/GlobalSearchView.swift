@@ -9,7 +9,7 @@ struct GlobalSearchView: View {
 
     private static let titles: [SearchKind: String] = [
         .vehicle: "Veicoli", .weapon: "Armi", .mission: "Missioni", .cheat: "Trucchi",
-        .trophy: "Trofei", .challenge: "Sfide", .place: "Luoghi", .entry: "Segreti, outfit, rapine, codici", .clothing: "Abbigliamento", .beauty: "Capelli e tatuaggi", .article: "Segreti, soldi, proprietà"
+        .trophy: "Trofei", .challenge: "Sfide", .place: "Luoghi", .entry: "Segreti, outfit, rapine, codici", .clothing: "Abbigliamento", .beauty: "Capelli e tatuaggi", .article: "Segreti, soldi, proprietà", .money: "Come fare soldi", .safe: "Casseforti"
     ]
 
     private let suggestions = ["Growler", "Cerchi", "Parrucchiere", "Blimp", "Cassa forte", "UFO", "Tatuaggi", "Officina"]
@@ -67,6 +67,8 @@ struct GlobalSearchView: View {
         case .clothing: path.append(.clothing(raw))
         case .beauty: path.append(.beauty(raw))
         case .article: path.append(.article(raw))
+        case .money: path.append(.money)
+        case .safe: path.append(.safes)
         case .entry:
             let parts = raw.split(separator: "/", maxSplits: 1).map(String.init)
             if parts.count == 2 { path.append(.entry(collection: parts[0], slug: parts[1])) }

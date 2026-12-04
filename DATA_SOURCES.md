@@ -38,6 +38,12 @@ robots.txt consente `/`. La licenza dati di GTA Town (veicoli, armi, missioni, t
 - `/garage/vehicles/<slug>` (1 pagina per veicolo aperto, cache 7 giorni): **"Where to mod it"** (officina specialista) e **"Parts and prices"** raggruppati per categoria (es. Vitello: 86 parti, $300–$6.000: paraurti, alettoni, splitter, diffusori, minigonne, cofani, tetto, scarichi, luci, livree…). Parser: `GTATownGarage.parseCatalog`.
 - `/garage/builds` (1 richiesta, 3 giorni) e `/garage/builds/<id>`: **166 build di giocatori** (vernice, cerchi, parti con prezzo, officina) con credito all'autore (YouTube/Reddit). Dato di giocatori, non verificato da GTA Town.
 
+### GTA Town — soldi, rapine, casseforti, capitoli (senza chiave) — fonte `gtatown-style`
+- Pagine HTML (3–7 giorni): `/money` (16 metodi con compenso e capitolo), `/robberies` (64 punti per contea, banche con bottino, fence, operazioni illegali), `/robberies/safe-codes` (35 casseforti con codice e indizio per contea, flag "non confermato"), `/track/missables` (loot perdibili per capitolo). Parser: `GTATownStory`.
+- API v1 (cache 7–30 giorni): `/guides/<argomento>` (capitoli 1–3, rapine, caveau, colpi, borse, conto, cosa comprare, dopo la storia) e `/locations/<slug>` (coordinate di una rapina/cassaforte, scaricate quando premi "Mappa" e fissate sulla mappa).
+- Casseforti community (GTAVIMap via GTA6Help, 41 con codice) sono già nei luoghi `safes` della mappa.
+- Lacune: 8 casseforti e 20 perdibili dei capitoli 2–5 sono nascosti dal sito come spoiler e non sono aggirati (placeholder); i capitoli 4–5 non hanno guida API: link al walkthrough.
+
 ### vice-city.app — facoltativo
 Non è più necessaria: l'app è completa senza chiave. Con la chiave personale aggiunge outfit, negozi, rapine con bottino, codici, segreti con stato (vedi sotto).
 

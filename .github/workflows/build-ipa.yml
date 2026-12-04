@@ -2,7 +2,7 @@ name: Build IPA
 
 on:
   push:
-    branches: [main]
+    branches: [main, claude/sweet-lovelace-gf2qdv]
     paths:
       - 'Sources/**'
       - 'App/**'

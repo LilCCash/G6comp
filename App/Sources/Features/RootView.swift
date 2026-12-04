@@ -26,6 +26,7 @@ enum Route: Hashable {
     case entry(collection: String, slug: String)
     case vcList(collection: String, character: String?)
     case hub(String), article(String)
+    case chapters, chapter(Int), money, robberies, safes
     case clothing(String), clothingList(who: String), beauty(String), beautyList(who: String, kinds: [String], title: String), build(String)
 }
 
@@ -52,6 +53,11 @@ struct RouteView: View {
 
     var body: some View {
         switch route {
+        case .chapters: ChaptersView()
+        case .chapter(let n): ChapterDetailView(number: n)
+        case .money: MoneyView()
+        case .robberies: RobberiesView()
+        case .safes: SafesView()
         case .hub(let section): HubListView(section: section)
         case .article(let id): HubArticleView(id: id)
         case .clothing(let slug): ClothingDetailView(slug: slug)
